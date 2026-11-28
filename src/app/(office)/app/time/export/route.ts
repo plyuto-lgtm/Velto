@@ -1,3 +1,4 @@
+import { FLAG_LABEL } from "@/components/time/format";
 import { toCsv } from "@/lib/csv";
 import { monthSummary, timeRecords, monthRange } from "@/server/repo/time-records";
 import { store } from "@/server/mock-store";
@@ -31,7 +32,7 @@ export async function GET(request: Request) {
       time(r.out),
       r.roundedHours,
       r.plannedHours ?? "",
-      r.flags.join(" "),
+      r.flags.map((f) => FLAG_LABEL[f]).join(", "),
     ]);
     // i18n: column headers
     csv = toCsv(["Trabalhador", "Data", "Local", "Entrada", "Saída", "Horas", "Horas previstas", "Notas"], rows);
