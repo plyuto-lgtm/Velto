@@ -144,11 +144,14 @@ export type ClockEvent = {
   type: "in" | "out";
   method: "qr" | "owner";
   deviceTime: string | null;
+  /** When the server recorded this row. Never changes. */
   serverTime: string;
+  /** The instant this event counts as. Equal to serverTime for scans; set by the owner for corrections. */
+  effectiveTime: string;
   offline: boolean;
   corrects: Id | null;
   reason: string | null;
-  /** "worker:<id>" or "user:<id>". */
+  /** "worker:<id>" or "owner:<id>". */
   actor: string;
 };
 
