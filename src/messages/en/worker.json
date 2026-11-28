@@ -14,7 +14,14 @@
     "hereSince": "On site since {time}",
     "cantGo": "I can't go",
     "scanHint": "Scan the QR code on site to check in and out.",
-    "reportProblem": "Report an issue"
+    "reportProblem": "Report an issue",
+    "startsInHm": "Starts in {h} h {m} min",
+    "startsInM": "Starts in {m} min",
+    "leftHm": "{h} h {m} min left",
+    "leftM": "{m} min left",
+    "over": "{h, plural, =0 {{m} min over} other {{h} h {m} min over}}",
+    "tasks": "{done}/{total} tasks",
+    "shiftProgress": "Shift progress"
   },
   "week": {
     "stripLabel": "Week days",
@@ -77,7 +84,8 @@
     "checkedOut": "Checked out {time}",
     "checkIn": "Check-in",
     "checkOut": "Check-out",
-    "back": "Back"
+    "back": "Back",
+    "slideCheckOut": "Slide to check out"
   },
   "report": {
     "sent": "Sent to your manager",
@@ -96,7 +104,9 @@
     "photo": "Photo: {task}",
     "retake": "Retake photo: {task}",
     "usePhoto": "Use this photo: {task}",
-    "preview": "Photo of {task}"
+    "preview": "Photo of {task}",
+    "allDone": "All done",
+    "progressBar": "Task progress"
   },
   "copyLink": {
     "copy": "Copy link",

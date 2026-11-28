@@ -1,6 +1,7 @@
 "use client";
 
-import { Camera, Check, Circle, Loader2, RotateCcw } from "lucide-react";
+import { Camera, Check, CheckCircle2, Circle, Loader2, RotateCcw } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 
@@ -15,6 +16,7 @@ type Props = { shiftId: string; items: ChecklistItem[]; doneItemIds: string[] };
 
 export function WorkerChecklist({ shiftId, items, doneItemIds }: Props) {
   const t = useTranslations("worker.checklist");
+  const router = useRouter();
   const [done, setDone] = useState(() => new Set(doneItemIds));
   useEffect(() => setDone(new Set(doneItemIds)), [doneItemIds]);
   const count = items.filter((i) => done.has(i.id)).length;
@@ -32,6 +34,25 @@ export function WorkerChecklist({ shiftId, items, doneItemIds }: Props) {
           {count}/{items.length}
         </span>
       </div>
+      <div
+        role="progressbar"
+        aria-label={t("progressBar")}
+        aria-valuemin={0}
+        aria-valuemax={items.length}
+        aria-valuenow={count}
+        className="bg-muted h-2 w-full overflow-hidden rounded-full"
+      >
+        <div
+          className="bg-primary h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
+          style={{ width: `${items.length ? (count / items.length) * 100 : 0}%` }}
+        />
+      </div>
+      {items.length > 0 && count === items.length ? (
+        <p role="status" className="text-success flex items-center gap-2 text-base font-medium">
+          <CheckCircle2 className="size-6" aria-hidden />
+          {t("allDone")}
+        </p>
+      ) : null}
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
           <ChecklistRow
@@ -39,7 +60,10 @@ export function WorkerChecklist({ shiftId, items, doneItemIds }: Props) {
             shiftId={shiftId}
             item={item}
             done={done.has(item.id)}
-            onDone={() => setDone((s) => new Set(s).add(item.id))}
+            onDone={() => {
+              setDone((s) => new Set(s).add(item.id));
+              router.refresh();
+            }}
           />
         ))}
       </ul>

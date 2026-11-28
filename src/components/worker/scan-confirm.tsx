@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckCircle2, LogIn, LogOut } from "lucide-react";
+import { CheckCircle2, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { SlideToConfirm } from "@/components/worker/slide-to-confirm";
 import { useErrorMessage } from "@/lib/error-messages";
 import { DEFAULT_TZ } from "@/lib/time";
 import { scanAction } from "@/server/actions/worker-app";
@@ -76,7 +77,6 @@ export function ScanConfirm({ token, siteName, mode }: Props) {
   }
 
   const isIn = mode === "in";
-  const Icon = isIn ? LogIn : LogOut;
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-between gap-8 p-6">
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
@@ -91,17 +91,20 @@ export function ScanConfirm({ token, siteName, mode }: Props) {
             {error}
           </p>
         ) : null}
-        <Button
-          size="touch"
-          onClick={submit}
-          disabled={pending}
-          aria-busy={pending}
-          className="h-24 w-full rounded-2xl text-2xl [&_svg:not([class*='size-'])]:size-8"
-          variant={isIn ? "default" : "secondary"}
-        >
-          <Icon aria-hidden />
-          {isIn ? t("checkIn") : t("checkOut")}
-        </Button>
+        {isIn ? (
+          <Button
+            size="touch"
+            onClick={submit}
+            disabled={pending}
+            aria-busy={pending}
+            className="h-24 w-full rounded-2xl text-2xl [&_svg:not([class*='size-'])]:size-8"
+          >
+            <LogIn aria-hidden />
+            {t("checkIn")}
+          </Button>
+        ) : (
+          <SlideToConfirm label={t("slideCheckOut")} thumbLabel={t("checkOut")} pending={pending} onConfirm={submit} />
+        )}
       </div>
     </main>
   );
