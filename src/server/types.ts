@@ -52,6 +52,8 @@ export type Worker = {
   contractHoursWeek: number;
   availability: Weekday[];
   inviteStatus: InviteStatus;
+  /** Secret for the worker's calendar feed URL. Rotating it breaks old subscriptions. */
+  calendarToken: string;
   archivedAt: string | null;
 };
 
@@ -94,4 +96,84 @@ export type ScheduleWeek = {
   companyId: Id;
   weekStart: string;
   publishedAt: string;
+};
+
+/** One-time join link for a worker. Only the token hash is stored. */
+export type WorkerInvite = {
+  id: Id;
+  companyId: Id;
+  workerId: Id;
+  tokenHash: string;
+  expiresAt: string;
+  usedAt: string | null;
+};
+
+/** A worker's trusted phone (90 days). Only the cookie token hash is stored. */
+export type DeviceSession = {
+  id: Id;
+  companyId: Id;
+  workerId: Id;
+  tokenHash: string;
+  createdAt: string;
+  expiresAt: string;
+  lastSeenAt: string;
+};
+
+export type Consent = {
+  id: Id;
+  companyId: Id;
+  workerId: Id;
+  noticeVersion: string;
+  language: WorkerLanguage;
+  acceptedAt: string;
+};
+
+/** Append-only. A correction is a new event with `corrects`, `reason` and `actor` (CLAUDE.md rule 2). */
+export type ClockEvent = {
+  id: Id;
+  companyId: Id;
+  workerId: Id;
+  shiftId: Id | null;
+  siteId: Id;
+  type: "in" | "out";
+  method: "qr" | "owner";
+  deviceTime: string | null;
+  serverTime: string;
+  offline: boolean;
+  corrects: Id | null;
+  reason: string | null;
+  /** "worker:<id>" or "user:<id>". */
+  actor: string;
+};
+
+export type Photo = {
+  id: Id;
+  companyId: Id;
+  mime: "image/jpeg" | "image/png" | "image/webp";
+  /** Metadata (EXIF/GPS) already stripped. */
+  bytes: Uint8Array;
+  createdAt: string;
+};
+
+export type TaskCompletion = {
+  id: Id;
+  companyId: Id;
+  shiftId: Id;
+  checklistItemId: Id;
+  workerId: Id;
+  doneAt: string;
+  photoId: Id | null;
+};
+
+export type Issue = {
+  id: Id;
+  companyId: Id;
+  siteId: Id;
+  shiftId: Id | null;
+  workerId: Id;
+  text: string;
+  photoId: Id | null;
+  status: "open" | "resolved";
+  createdAt: string;
+  resolvedAt: string | null;
 };

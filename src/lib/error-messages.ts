@@ -14,6 +14,15 @@ const messages: Record<string, string> = {
   rule_not_found: "Repetição não encontrada",
   invalid_date: "Data inválida",
   invalid_time: "Hora inválida",
+  invite_invalid: "Este link já não é válido. Peça um novo.",
+  accept_required: "Aceite o aviso de privacidade para continuar",
+  qr_invalid: "Este código não é desta empresa",
+  checked_in_elsewhere: "Ainda tem entrada noutro local. Registe a saída lá primeiro.",
+  photo_required: "Esta tarefa precisa de foto",
+  photo_too_big: "Foto demasiado grande (máx. 8 MB)",
+  unsupported_image: "Use uma foto JPG ou PNG",
+  invalid_image: "Foto inválida",
+  issue_not_found: "Ocorrência não encontrada",
   same_start_end: "O fim tem de ser diferente do início",
 };
 

@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { InviteBadge } from "@/components/workers/invite-badge";
 import { formatPhone, weekdayNames } from "@/components/workers/weekdays";
-import { SendInviteButton, WorkerMenu } from "@/components/workers/worker-actions";
+import { InviteLinkPanel, WorkerMenu } from "@/components/workers/worker-actions";
 import { WorkerFormSheet } from "@/components/workers/worker-form-sheet";
+import { lastSeen } from "@/server/repo/worker-app";
 import { getWorker } from "@/server/repo/workers";
 import { requireOwner } from "@/server/session";
 
@@ -17,6 +18,7 @@ export default async function WorkerDetailPage({ params }: { params: Promise<{ w
   const worker = await getWorker(companyId, workerId);
   if (!worker) notFound();
 
+  const seen = await lastSeen(companyId, workerId);
   const days = weekdayNames(worker.availability);
   const rows: Array<[string, React.ReactNode]> = [
     [
@@ -34,6 +36,20 @@ export default async function WorkerDetailPage({ params }: { params: Promise<{ w
     ], // i18n
     ["Disponível", days.length > 0 ? days.join(", ") : "Nenhum dia"], // i18n
     ["Convite", <InviteBadge key="i" status={worker.inviteStatus} />], // i18n
+    [
+      "Último acesso",
+      seen ? (
+        <span key="s" className="tabular-nums">
+          {new Intl.DateTimeFormat("pt-PT", {
+            timeZone: "Europe/Lisbon",
+            dateStyle: "medium",
+            timeStyle: "short",
+          }).format(new Date(seen))}
+        </span>
+      ) : (
+        "Nunca"
+      ),
+    ], // i18n
   ];
 
   return (
@@ -43,7 +59,7 @@ export default async function WorkerDetailPage({ params }: { params: Promise<{ w
         description={formatPhone(worker.phone)}
         actions={
           <>
-            <SendInviteButton workerId={worker.id} status={worker.inviteStatus} />
+            <InviteLinkPanel workerId={worker.id} />
             <WorkerFormSheet
               worker={worker}
               trigger={

@@ -23,6 +23,7 @@ export async function createWorker(companyId: Id, input: WorkerInput): Promise<W
     ...input,
     availability: input.availability as Weekday[],
     inviteStatus: "not_sent",
+    calendarToken: crypto.randomUUID(),
     archivedAt: null,
   };
   store().workers.push(worker);

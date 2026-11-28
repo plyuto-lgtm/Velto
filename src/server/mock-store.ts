@@ -1,4 +1,19 @@
-import type { ChecklistItem, Client, RecurrenceRule, ScheduleWeek, Shift, Site, Worker } from "./types";
+import type {
+  ChecklistItem,
+  ClockEvent,
+  Client,
+  Consent,
+  DeviceSession,
+  Issue,
+  Photo,
+  RecurrenceRule,
+  ScheduleWeek,
+  Shift,
+  Site,
+  TaskCompletion,
+  Worker,
+  WorkerInvite,
+} from "./types";
 
 // In-memory store used until Supabase (M0) is ready. Lost on restart.
 // Fixtures are fictional: no real names, phones or addresses (CLAUDE.md rule 3).
@@ -11,6 +26,13 @@ export type Store = {
   shifts: Shift[];
   rules: RecurrenceRule[];
   weeks: ScheduleWeek[];
+  invites: WorkerInvite[];
+  deviceSessions: DeviceSession[];
+  consents: Consent[];
+  clockEvents: ClockEvent[];
+  photos: Photo[];
+  taskCompletions: TaskCompletion[];
+  issues: Issue[];
 };
 
 const C = "company-demo";
@@ -75,6 +97,7 @@ export function seedStore(): Store {
         contractHoursWeek: 20,
         availability: [1, 2, 3, 4, 5],
         inviteStatus: "joined",
+        calendarToken: "demo-cal-1",
         archivedAt: null,
       },
       {
@@ -86,6 +109,7 @@ export function seedStore(): Store {
         contractHoursWeek: 30,
         availability: [1, 3, 5, 6],
         inviteStatus: "sent",
+        calendarToken: "demo-cal-2",
         archivedAt: null,
       },
     ],
@@ -115,6 +139,13 @@ export function seedStore(): Store {
       },
     ],
     weeks: [],
+    invites: [],
+    deviceSessions: [],
+    consents: [],
+    clockEvents: [],
+    photos: [],
+    taskCompletions: [],
+    issues: [],
   };
 }
 

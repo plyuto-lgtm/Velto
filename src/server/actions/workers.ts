@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { workerInput } from "@/lib/validation/worker";
 
+import { createInvite } from "../repo/worker-app";
 import * as repo from "../repo/workers";
 import { requireOwner } from "../session";
 import { type ActionState, fromError, fromZodError } from "./result";
@@ -63,6 +64,20 @@ export async function sendInviteAction(workerId: string): Promise<ActionState> {
     revalidatePath(`/app/workers/${workerId}`);
     revalidatePath("/app/workers");
     return { ok: true };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+/** Creates a fresh join link for the worker. Until SMS (M4) the owner copies and sends it. */
+export async function createInviteLinkAction(workerId: string): Promise<ActionState & { url?: string }> {
+  const { companyId } = await requireOwner();
+  try {
+    const token = await createInvite(companyId, workerId);
+    revalidatePath(`/app/workers/${workerId}`);
+    revalidatePath("/app/workers");
+    const origin = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
+    return { ok: true, url: `${origin}/w/join/${token}` };
   } catch (e) {
     return fromError(e);
   }
