@@ -1,0 +1,15 @@
+{
+  "main": "Principal",
+  "language": "Idioma",
+  "company": "Empresa demo",
+  "account": "Proprietário",
+  "items": {
+    "today": "Hoje",
+    "schedule": "Horário",
+    "sites": "Locais",
+    "workers": "Trabalhadores",
+    "time": "Horas e fecho do mês",
+    "issues": "Ocorrências",
+    "settings": "Definições"
+  }
+}

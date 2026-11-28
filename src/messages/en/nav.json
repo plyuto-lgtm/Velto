@@ -1,0 +1,15 @@
+{
+  "main": "Main",
+  "language": "Language",
+  "company": "Demo company",
+  "account": "Owner",
+  "items": {
+    "today": "Today",
+    "schedule": "Schedule",
+    "sites": "Sites",
+    "workers": "Workers",
+    "time": "Hours and month end",
+    "issues": "Issues",
+    "settings": "Settings"
+  }
+}
