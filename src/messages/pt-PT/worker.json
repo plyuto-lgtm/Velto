@@ -17,8 +17,9 @@
     "reportProblem": "Reportar problema"
   },
   "week": {
+    "stripLabel": "Dias da semana",
+    "dayOff": "Folga",
     "title": "Próximos turnos",
-    "empty": "Sem turnos nas próximas 2 semanas",
     "today": "Hoje",
     "tomorrow": "Amanhã",
     "cantGo": "Não posso ir",
@@ -92,7 +93,10 @@
     "progress": "{count} de {total}",
     "done": "Feito",
     "complete": "Concluir: {task}",
-    "photo": "Foto: {task}"
+    "photo": "Foto: {task}",
+    "retake": "Tirar outra foto: {task}",
+    "usePhoto": "Usar esta foto: {task}",
+    "preview": "Foto de {task}"
   },
   "copyLink": {
     "copy": "Copiar link",

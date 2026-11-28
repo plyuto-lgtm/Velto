@@ -13,7 +13,9 @@
     "title": "Registos",
     "all": "Todos",
     "caption": "Registos de horas do mês",
-    "empty": "Sem registos neste mês"
+    "empty": "Sem registos neste mês",
+    "group": "{name} · {count, plural, one {# registo} other {# registos}} · {hours}",
+    "planned": "Previsto {start}–{end}"
   },
   "columns": {
     "worker": "Trabalhador",
@@ -81,5 +83,18 @@
     },
     "fileSummary": "velto-horas-{month}.csv",
     "fileDetail": "velto-horas-{month}-detalhe.csv"
+  },
+  "status": {
+    "tabs": "Filtrar registos por estado",
+    "all": "Todos ({n})",
+    "review": "Por rever ({n})",
+    "ok": "OK ({n})"
+  },
+  "monthStatus": {
+    "title": "Estado do mês",
+    "ready": "Pronto para exportar",
+    "review": "{count, plural, one {# registo por rever} other {# registos por rever}}",
+    "hours": "Trabalhadas {worked} de {planned} previstas",
+    "export": "Exportar"
   }
 }

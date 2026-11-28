@@ -3,12 +3,8 @@ import { useTranslations } from "next-intl";
 import type { DragEventHandler } from "react";
 
 import { cn } from "@/lib/utils";
+import { isShiftUnpublished } from "@/components/schedule/aggregates";
 import type { Shift } from "@/server/types";
-
-/** True when the shift changed since it was last published. Mirrors server `isUnpublished`. */
-export function isShiftUnpublished(s: Shift): boolean {
-  return s.publishedAt === null || s.updatedAt > s.publishedAt;
-}
 
 type ShiftChipProps = {
   shift: Shift;

@@ -3,10 +3,13 @@ import Link from "next/link";
 import { CalendarPlus, MapPin } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { DateTile } from "@/components/worker/date-tile";
+import { WeekStrip, type StripDay } from "@/components/worker/week-strip";
 import { CopyLinkButton } from "@/components/worker/copy-link-button";
 import { Button } from "@/components/ui/button";
 import { calendarUrls } from "@/lib/calendar-url";
 import { addDays, todayIn } from "@/lib/time";
+import { dayAnchor, groupByDate, hasShiftMap, rollingDays } from "@/lib/week-strip";
 import { siteById, workerShifts } from "@/server/repo/worker-app";
 import { requireWorker } from "@/server/worker-session";
 
@@ -34,8 +37,26 @@ export default async function WeekPage() {
     if (site) sites.set(id, site);
   }
 
-  const days = new Map<string, typeof shifts>();
-  for (const s of shifts) days.set(s.date, [...(days.get(s.date) ?? []), s]);
+  const byDay = groupByDate(shifts);
+  const allDates = rollingDays(today, 14);
+  const hasShift = hasShiftMap(allDates, shifts);
+  const parts = (date: string) => {
+    const d = new Date(`${date}T00:00:00Z`);
+    return {
+      // Tile is 56px: keep 3 letters ("sáb", "Sat") whatever the locale's short form is.
+      weekday: format.dateTime(d, { weekday: "short", timeZone: "UTC" }).replace(".", "").slice(0, 3),
+      letter: format.dateTime(d, { weekday: "narrow", timeZone: "UTC" }),
+      day: d.getUTCDate(),
+    };
+  };
+  const strip: StripDay[] = allDates.slice(0, 7).map((date) => ({
+    date,
+    letter: parts(date).letter,
+    day: parts(date).day,
+    label: dayLabel(date, today),
+    today: date === today,
+    hasShift: hasShift[date] ?? false,
+  }));
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
@@ -45,40 +66,51 @@ export default async function WeekPage() {
   return (
     <main className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-md flex-col gap-6 p-4">
       <h1 className="text-lg font-semibold">{t("title")}</h1>
-      {days.size === 0 ? (
-        <p className="text-muted-foreground py-8 text-center">{t("empty")}</p>
-      ) : (
-        [...days.entries()].map(([date, list]) => (
-          <section key={date} className="flex flex-col gap-2">
-            <h2 className="text-muted-foreground text-sm font-medium">{dayLabel(date, today)}</h2>
-            <ul className="flex flex-col gap-2">
-              {list.map((s) => {
-                const site = sites.get(s.siteId);
-                return (
-                  <li key={s.id} className="bg-card text-card-foreground flex flex-col gap-1 rounded-lg border p-4">
-                    <p className="text-xl font-semibold tabular-nums">
-                      {s.start}–{s.end}
-                    </p>
-                    <p className="font-medium">{site?.name}</p>
-                    <p className="text-muted-foreground flex items-start gap-1.5 text-sm">
-                      <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
-                      <span>{site?.address}</span>
-                    </p>
-                    {Date.parse(s.startsAt) > now ? (
-                      <Link
-                        href={`/w/absence?shift=${s.id}`}
-                        className="text-primary focus-visible:ring-ring/50 -mb-2 flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px]"
+      <WeekStrip days={strip} ariaLabel={t("stripLabel")} />
+      <ol className="flex flex-col gap-3">
+        {allDates.map((date) => {
+          const list = byDay.get(date) ?? [];
+          const p = parts(date);
+          return (
+            <li key={date} id={dayAnchor(date)} className="flex scroll-mt-4 items-start gap-3">
+              <DateTile weekday={p.weekday} day={p.day} today={date === today} />
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <h2 className="sr-only">{dayLabel(date, today)}</h2>
+                {list.length === 0 ? (
+                  <p className="text-muted-foreground flex min-h-14 items-center text-sm">{t("dayOff")}</p>
+                ) : (
+                  list.map((s) => {
+                    const site = sites.get(s.siteId);
+                    return (
+                      <div
+                        key={s.id}
+                        className="bg-card text-card-foreground flex flex-col gap-1 rounded-lg border p-3"
                       >
-                        {t("cantGo")}
-                      </Link>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))
-      )}
+                        <p className="text-xl font-semibold tabular-nums">
+                          {s.start}–{s.end}
+                        </p>
+                        <p className="font-medium">{site?.name}</p>
+                        <p className="text-muted-foreground flex items-start gap-1.5 text-sm">
+                          <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
+                          <span>{site?.address}</span>
+                        </p>
+                        {Date.parse(s.startsAt) > now ? (
+                          <Link
+                            href={`/w/absence?shift=${s.id}`}
+                            className="text-primary focus-visible:ring-ring/50 -mb-2 flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px]"
+                          >
+                            {t("cantGo")}
+                          </Link>
+                        ) : null}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
       <div className="mt-auto flex flex-col items-center gap-1 pt-4">
         <Button asChild size="touch" variant="secondary" className="w-full">
           <Link href={urls.webcal}>

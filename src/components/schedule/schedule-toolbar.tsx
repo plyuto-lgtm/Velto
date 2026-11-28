@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { AlertTriangle, Check, Circle, Copy, Send } from "lucide-react";
 import { toast } from "sonner";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -16,6 +17,7 @@ import {
 import { copyPreviousWeekAction, publishWeekAction } from "@/server/actions/schedule";
 import type { ScheduleView } from "@/server/schedule-view";
 
+import { scheduleCounts } from "./aggregates";
 import { warningText, type WarningT } from "./warning-text";
 
 export function ScheduleToolbar({ view }: { view: ScheduleView }) {
@@ -34,10 +36,13 @@ export function ScheduleToolbar({ view }: { view: ScheduleView }) {
   // warningText is a plain function (unit-tested without next-intl), so it takes an untyped translate callback.
   const tWarn: WarningT = (key, values) => t(key as never, values as never);
   const ctx = { workers: view.workers, sites: view.sites, shifts: view.shifts };
-  const warningLines = [...view.warnings]
-    .sort((a, b) => Number(b.kind === "uncovered") - Number(a.kind === "uncovered"))
+  const counts = scheduleCounts(view.shifts, view.warnings);
+  // Uncovered shifts have their own badge; the menu lists the other warnings.
+  const warningLines = view.warnings
+    .filter((w) => w.kind !== "uncovered")
     .map((w) => warningText(w, ctx, tWarn, (n) => format.number(n, { maximumFractionDigits: 1 })));
   const nWarnings = view.warnings.length;
+  const nOther = counts.warnings;
 
   function copyWeek() {
     startTransition(async () => {
@@ -90,12 +95,22 @@ export function ScheduleToolbar({ view }: { view: ScheduleView }) {
           <span className="text-muted-foreground">{t("toolbar.draft")}</span>
         )}
 
-        {nWarnings > 0 && (
+        {counts.uncovered > 0 && (
+          <Badge variant="outline" className="bg-warning/15 border-warning/40">
+            {t("toolbar.uncovered", { count: counts.uncovered })}
+          </Badge>
+        )}
+
+        {nOther > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive border-destructive h-6 rounded-full border px-2"
+              >
                 <AlertTriangle aria-hidden />
-                {t("toolbar.warnings", { count: nWarnings })}
+                {t("toolbar.warnings", { count: nOther })}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="max-w-sm">

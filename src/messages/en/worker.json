@@ -17,8 +17,9 @@
     "reportProblem": "Report an issue"
   },
   "week": {
+    "stripLabel": "Week days",
+    "dayOff": "Day off",
     "title": "Upcoming shifts",
-    "empty": "No shifts in the next 2 weeks",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "cantGo": "I can't go",
@@ -92,7 +93,10 @@
     "progress": "{count} of {total}",
     "done": "Done",
     "complete": "Complete: {task}",
-    "photo": "Photo: {task}"
+    "photo": "Photo: {task}",
+    "retake": "Retake photo: {task}",
+    "usePhoto": "Use this photo: {task}",
+    "preview": "Photo of {task}"
   },
   "copyLink": {
     "copy": "Copy link",

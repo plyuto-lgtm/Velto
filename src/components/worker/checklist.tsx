@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Check, Circle, Loader2 } from "lucide-react";
+import { Camera, Check, Circle, Loader2, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 
@@ -109,12 +109,19 @@ function PlainTask({ shiftId, item, onDone }: { shiftId: string; item: Checklist
   );
 }
 
+/**
+ * Proof photo: a dashed slot shows the photo is still missing. After taking it, the worker sees it
+ * and confirms (or retakes) before upload, so a blurry photo is not sent by accident.
+ */
 function PhotoTask({ shiftId, item, onDone }: { shiftId: string; item: ChecklistItem; onDone: () => void }) {
   const t = useTranslations("worker.checklist");
   const errorMessage = useErrorMessage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [preview, setPreview] = useState<{ blob: Blob; url: string } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => () => (preview ? URL.revokeObjectURL(preview.url) : undefined), [preview]);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -124,10 +131,23 @@ function PhotoTask({ shiftId, item, onDone }: { shiftId: string; item: Checklist
     setError(undefined);
     try {
       const blob = await downscaleToJpeg(file);
+      setPreview({ blob, url: URL.createObjectURL(blob) });
+    } catch (err) {
+      setError(errorMessage(err instanceof Error ? err.message : "unknown"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function upload() {
+    if (!preview || busy) return;
+    setBusy(true);
+    setError(undefined);
+    try {
       const fd = new FormData();
       fd.set("shiftId", shiftId);
       fd.set("itemId", item.id);
-      fd.set("photo", new File([blob], "photo.jpg", { type: "image/jpeg" }));
+      fd.set("photo", new File([preview.blob], "photo.jpg", { type: "image/jpeg" }));
       const res = await completeTaskAction(initialActionState, fd);
       if (res.ok) onDone();
       else setError(errorMessage(res.error));
@@ -138,27 +158,56 @@ function PhotoTask({ shiftId, item, onDone }: { shiftId: string; item: Checklist
     }
   }
 
+  const slot =
+    "flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-input text-muted-foreground";
+
   return (
     <div className="flex flex-col items-end gap-1">
-      <label
-        className={cn(
-          roundBtn,
-          "focus-within:ring-ring/50 cursor-pointer focus-within:ring-[3px]",
-          busy && "opacity-50",
-        )}
-        aria-label={t("photo", { task: item.task })}
-      >
-        {busy ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <Camera className="size-7" aria-hidden />}
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="sr-only"
+      {preview ? (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={busy}
+            className="border-input text-foreground focus-visible:ring-ring/50 flex size-14 shrink-0 items-center justify-center rounded-full border outline-none focus-visible:ring-[3px] disabled:opacity-50"
+            aria-label={t("retake", { task: item.task })}
+          >
+            <RotateCcw className="size-6" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={upload}
+            disabled={busy}
+            className={roundBtn}
+            aria-label={t("usePhoto", { task: item.task })}
+          >
+            {busy ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <Check className="size-7" aria-hidden />}
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
+          <img src={preview.url} alt={t("preview", { task: item.task })} className="size-14 rounded-xl object-cover" />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
           disabled={busy}
-          onChange={onFile}
-        />
-      </label>
+          className={cn(slot, "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px] disabled:opacity-50")}
+          aria-label={t("photo", { task: item.task })}
+        >
+          {busy ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <Camera className="size-7" aria-hidden />}
+        </button>
+      )}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        disabled={busy}
+        onChange={onFile}
+      />
       {error ? (
         <p role="alert" className="text-destructive text-sm">
           {error}

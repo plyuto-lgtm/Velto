@@ -23,12 +23,15 @@
     "colWorker": "Worker",
     "colHours": "Hours",
     "noWorker": "No worker",
-    "contractWeek": "{hours} h/week",
     "hoursMonth": "{hours} / {limit} h month",
     "hoursWeek": "{hours} / {limit} h",
     "overContract": "Over contracted hours",
     "addShift": "Add shift, {row}, {day}",
-    "moveError": "Error"
+    "moveError": "Error",
+    "dayTotal": "{hours} h · {count}",
+    "rowWeek": "{hours} h this week",
+    "uncoveredRow": "Uncovered shifts",
+    "uncoveredRowMeta": "{hours} h · {count, plural, one {# shift} other {# shifts}}"
   },
   "chip": {
     "repeated": "Repeated",
@@ -50,7 +53,8 @@
     "publish": "Publish week",
     "published": "Week published",
     "publishedNotified": "Week published · {count, plural, one {# worker notified} other {# workers notified}}",
-    "publishFailed": "Could not publish the week"
+    "publishFailed": "Could not publish the week",
+    "uncovered": "{count, plural, one {# uncovered} other {# uncovered}}"
   },
   "warning": {
     "doubleBooking": "{worker} has two shifts at the same time ({when})",
@@ -125,5 +129,12 @@
     "saving": "Saving…",
     "save": "Save",
     "coverTitle": "Cover shift"
+  },
+  "legend": {
+    "ariaLabel": "Legend",
+    "published": "{count} published",
+    "unpublished": "{count} unpublished",
+    "uncovered": "{count} uncovered",
+    "warnings": "{count} warnings"
   }
 }

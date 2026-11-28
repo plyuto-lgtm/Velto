@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, CalendarDays, CalendarX2, KeyRound, MapPin, QrCode } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { DateTile } from "@/components/worker/date-tile";
 import { WorkerChecklist } from "@/components/worker/checklist";
 import { buttonVariants } from "@/components/ui/button";
 import { addDays, DEFAULT_TZ, todayIn, utcToZoned } from "@/lib/time";
@@ -23,17 +24,20 @@ export default async function WorkerToday() {
   const shift = upcoming[0] ?? shifts.find((s) => s.date === tomorrow) ?? null;
   const firstName = worker.name.split(" ")[0] ?? "";
 
+  const todayDate = new Date(`${today}T00:00:00Z`);
   const header = (
-    <header className="flex flex-col gap-0.5">
-      <p className="text-muted-foreground text-sm">{t("greeting", { name: firstName })}</p>
-      <p className="text-base font-medium first-letter:uppercase">
-        {format.dateTime(new Date(`${today}T00:00:00Z`), {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          timeZone: "UTC",
-        })}
-      </p>
+    <header className="flex items-center gap-3">
+      <DateTile
+        weekday={format.dateTime(todayDate, { weekday: "short", timeZone: "UTC" })}
+        day={todayDate.getUTCDate()}
+        today
+      />
+      <div className="flex flex-col gap-0.5">
+        <p className="text-muted-foreground text-sm">{t("greeting", { name: firstName })}</p>
+        <p className="text-base font-medium first-letter:uppercase">
+          {format.dateTime(todayDate, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
+        </p>
+      </div>
     </header>
   );
 

@@ -13,9 +13,14 @@
   "stats": {
     "late": "Atrasados",
     "uncovered": "Por cobrir",
-    "in": "Em curso",
     "done": "Concluídos",
-    "of": "de {total}"
+    "of": "de {total}",
+    "working": "A trabalhar",
+    "badge": {
+      "ok": "OK",
+      "attention": "Atenção",
+      "cover": "Por cobrir"
+    }
   },
   "openIssues": "{count, plural, one {# ocorrência aberta} other {# ocorrências abertas}}",
   "table": {
