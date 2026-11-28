@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { MapPin, Plus } from "lucide-react";
+import { MapPin, Plus, Upload } from "lucide-react";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { EmptyState } from "@/components/empty-state";
 import { SiteFormSheet } from "@/components/sites/site-form-sheet";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { listClients, listSites, type SiteRow } from "@/server/repo/sites";
 import { requireOwner } from "@/server/session";
 
@@ -48,11 +48,23 @@ export default async function SitesPage() {
     </Button>
   );
 
+  const importLink = (
+    <Link href="/app/setup?step=locais" className={buttonVariants({ variant: "outline", size: "sm" })}>
+      <Upload aria-hidden="true" />
+      Importar {/* i18n */}
+    </Link>
+  );
+
   return (
     <>
       <PageHeader
         title="Locais" // i18n
-        actions={<SiteFormSheet clients={clients} trigger={newSiteButton} />}
+        actions={
+          <>
+            {importLink}
+            <SiteFormSheet clients={clients} trigger={newSiteButton} />
+          </>
+        }
       />
       <div className="px-6 py-4">
         <DataTable
@@ -65,7 +77,12 @@ export default async function SitesPage() {
               icon={MapPin}
               title="Ainda não há locais" // i18n
               description="Cada local tem cliente, morada, horas de contrato e um código QR." // i18n
-              action={<SiteFormSheet clients={clients} trigger={newSiteButton} />}
+              action={
+                <div className="flex items-center gap-2">
+                  <SiteFormSheet clients={clients} trigger={newSiteButton} />
+                  {importLink}
+                </div>
+              }
             />
           }
         />
