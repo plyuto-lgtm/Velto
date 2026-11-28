@@ -1,13 +1,123 @@
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { AlertTriangle, CalendarDays, KeyRound, MapPin, QrCode } from "lucide-react";
 
-// Worker surface: phone only, icon-first, large touch targets, minimal text.
-export default function WorkerHome() {
+import { WorkerChecklist } from "@/components/worker/checklist";
+import { buttonVariants } from "@/components/ui/button";
+import { addDays, DEFAULT_TZ, todayIn, utcToZoned } from "@/lib/time";
+import { cn } from "@/lib/utils";
+import { listChecklist } from "@/server/repo/sites";
+import { completionsFor, openCheckIn, siteById, workerShifts } from "@/server/repo/worker-app";
+import { requireWorker } from "@/server/worker-session";
+
+function formatDate(date: string) {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat("pt-PT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
+export default async function WorkerToday() {
+  const { workerId, companyId, worker } = await requireWorker();
+  const now = Date.now();
+  const today = todayIn(DEFAULT_TZ, now);
+  const tomorrow = addDays(today, 1);
+
+  const shifts = await workerShifts(companyId, workerId, today, tomorrow);
+  const upcoming = shifts.filter((s) => s.date === today && Date.parse(s.endsAt) > now);
+  const shift = upcoming[0] ?? shifts.find((s) => s.date === tomorrow) ?? null;
+  const firstName = worker.name.split(" ")[0] ?? "";
+
+  const header = (
+    <header className="flex flex-col gap-0.5">
+      <p className="text-muted-foreground text-sm">Olá, {firstName}</p> {/* i18n */}
+      <p className="text-base font-medium first-letter:uppercase">{formatDate(today)}</p>
+    </header>
+  );
+
+  const site = shift ? await siteById(companyId, shift.siteId) : null;
+
+  if (!shift || !site) {
+    return (
+      <main className="flex flex-col gap-6 p-4">
+        {header}
+        <div className="flex flex-col items-center gap-6 py-12 text-center">
+          <span className="bg-muted text-muted-foreground flex size-24 items-center justify-center rounded-full">
+            <CalendarDays className="size-12" aria-hidden="true" />
+          </span>
+          <h1 className="text-2xl font-semibold">Sem turnos hoje</h1> {/* i18n */}
+          <Link href="/w/week" className={cn(buttonVariants({ size: "touch", variant: "secondary" }), "w-full")}>
+            <CalendarDays aria-hidden="true" className="size-6" />
+            Ver semana {/* i18n */}
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const isToday = shift.date === today;
+  const open = await openCheckIn(companyId, workerId);
+  const here = open && open.siteId === site.id ? open : null;
+  const [items, completions] = isToday
+    ? await Promise.all([listChecklist(companyId, site.id), completionsFor(companyId, shift.id)])
+    : [[], []];
+  const doneItemIds = completions.map((c) => c.checklistItemId);
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 p-4">
-      <h1 className="text-lg font-semibold">Hoje</h1>
-      <Button size="touch" className="w-full">
-        Cheguei
-      </Button>
+    <main className="flex flex-col gap-4 p-4">
+      {header}
+
+      <section className="bg-card text-card-foreground border-border flex flex-col gap-4 rounded-xl border p-4">
+        {!isToday ? <p className="text-muted-foreground text-sm font-medium">Amanhã</p> : null} {/* i18n */}
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl leading-tight font-semibold">{site.name}</h1>
+          <p className="text-xl font-medium tabular-nums">
+            {shift.start}–{shift.end}
+          </p>
+        </div>
+        <p
+          className={cn(
+            "inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium",
+            here ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+          )}
+        >
+          {here ? `No local desde ${utcToZoned(here.serverTime).time}` : "Por começar"} {/* i18n */}
+        </p>
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary focus-visible:ring-ring/50 flex min-h-14 items-center gap-3 rounded-md text-base underline underline-offset-4 outline-none focus-visible:ring-[3px]"
+        >
+          <MapPin className="size-6 shrink-0" aria-hidden="true" />
+          {site.address}
+        </a>
+        {isToday && site.accessNotes ? (
+          <div className="bg-muted flex items-start gap-3 rounded-lg p-3">
+            <KeyRound className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
+            <p className="text-base whitespace-pre-wrap">{site.accessNotes}</p>
+          </div>
+        ) : null}
+      </section>
+
+      {isToday ? (
+        <>
+          <div className="border-border flex items-center gap-3 rounded-xl border border-dashed p-4">
+            <QrCode className="text-primary size-10 shrink-0" aria-hidden="true" />
+            <p className="text-base font-medium">Leia o QR no local para registar entrada e saída.</p> {/* i18n */}
+          </div>
+
+          <WorkerChecklist shiftId={shift.id} items={items} doneItemIds={doneItemIds} />
+
+          <Link
+            href={`/w/report?site=${site.id}&shift=${shift.id}`}
+            className={cn(buttonVariants({ size: "touch", variant: "secondary" }), "w-full")}
+          >
+            <AlertTriangle className="size-6" aria-hidden="true" />
+            Reportar problema {/* i18n */}
+          </Link>
+        </>
+      ) : null}
     </main>
   );
 }
