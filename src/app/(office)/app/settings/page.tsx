@@ -1,6 +1,9 @@
 import { PageHeader } from "@/components/app-shell/page-header";
 import { MessageList } from "@/components/messages/message-list";
 import { SettingsForm } from "@/components/settings/settings-form";
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { listMessages } from "@/server/repo/messages";
 import { getSettings } from "@/server/repo/settings";
@@ -23,6 +26,15 @@ export default async function SettingsPage() {
         <Card className="gap-4 p-6">
           <CardTitle>Empresa e mensagens {/* i18n */}</CardTitle>
           <SettingsForm settings={settings} />
+        </Card>
+        <Card className="flex-row items-center justify-between gap-4 p-6">
+          <div className="min-w-0">
+            <CardTitle>Configuração inicial {/* i18n */}</CardTitle>
+            <CardDescription>Importe locais, trabalhadores e horário a partir do Excel. {/* i18n */}</CardDescription>
+          </div>
+          <Link href="/app/setup" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Abrir assistente {/* i18n */}
+          </Link>
         </Card>
         <Card className="gap-3 p-6">
           <CardTitle>Mensagens enviadas {/* i18n */}</CardTitle>

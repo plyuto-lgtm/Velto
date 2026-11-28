@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Plus, Users } from "lucide-react";
+import { Plus, Upload, Users } from "lucide-react";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { EmptyState } from "@/components/empty-state";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { InviteBadge } from "@/components/workers/invite-badge";
 import { formatPhone, WEEKDAY_LETTERS, WEEKDAY_NAMES, WEEKDAYS } from "@/components/workers/weekdays";
 import { WorkerFormSheet } from "@/components/workers/worker-form-sheet";
@@ -66,9 +66,23 @@ export default async function WorkersPage() {
       Novo trabalhador {/* i18n */}
     </Button>
   );
+  const importLink = (
+    <Link href="/app/setup?step=trabalhadores" className={buttonVariants({ variant: "outline", size: "sm" })}>
+      <Upload aria-hidden="true" />
+      Importar {/* i18n */}
+    </Link>
+  );
   return (
     <>
-      <PageHeader title="Trabalhadores" /* i18n */ actions={<WorkerFormSheet trigger={addButton} />} />
+      <PageHeader
+        title="Trabalhadores" // i18n
+        actions={
+          <>
+            {importLink}
+            <WorkerFormSheet trigger={addButton} />
+          </>
+        }
+      />
       <div className="px-6 py-4">
         <DataTable
           caption="Trabalhadores" // i18n
@@ -80,6 +94,7 @@ export default async function WorkersPage() {
               icon={Users}
               title="Ainda não há trabalhadores" // i18n
               description="Adicione nome, telefone e horas de contrato. O convite segue por SMS." // i18n
+              action={importLink}
             />
           }
         />

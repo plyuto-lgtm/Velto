@@ -62,7 +62,14 @@ export default async function SchedulePage({
     <PageHeader
       title="Horário" /* i18n */
       description={formatRange(monday)}
-      actions={<WeekNav weekStart={monday} mode={mode} />}
+      actions={
+        <>
+          <Link href="/app/setup?step=horario" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            Importar horário {/* i18n */}
+          </Link>
+          <WeekNav weekStart={monday} mode={mode} />
+        </>
+      }
     />
   );
 

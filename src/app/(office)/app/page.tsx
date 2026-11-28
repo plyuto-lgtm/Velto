@@ -6,9 +6,12 @@ import { absenceReasonLabel } from "@/components/cover/labels";
 import { EmptyState } from "@/components/empty-state";
 import { todayStatusLabel, todayStatusVariant } from "@/components/today/status";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { addDays, utcToZoned, weekStart } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { setupProgress } from "@/server/import/import";
 import { store } from "@/server/mock-store";
 import { openCover } from "@/server/repo/cover";
 import { todayBoard } from "@/server/repo/today";
@@ -42,7 +45,8 @@ function Stat({ label, value, total, tone }: { label: string; value: number; tot
 
 export default async function TodayPage() {
   const { companyId } = await requireOwner();
-  const board = await todayBoard(companyId);
+  const [board, progress] = await Promise.all([todayBoard(companyId), setupProgress(companyId)]);
+  const needsSetup = progress.sites === 0 || progress.workers === 0;
   const { date, items, counts, openIssues } = board;
   const s = store();
   const siteName = (id: string) => s.sites.find((x) => x.id === id && x.companyId === companyId)?.name ?? "—";
@@ -57,6 +61,25 @@ export default async function TodayPage() {
     <>
       <PageHeader title="Hoje" /* i18n */ description={longDate(date)} />
       <div className="space-y-4 p-6">
+        {needsSetup ? (
+          <Card className="flex-row items-center justify-between gap-4 px-4 py-3">
+            <div className="min-w-0">
+              <CardTitle>Configure a sua empresa {/* i18n */}</CardTitle>
+              <CardDescription>Importe locais, trabalhadores e horário a partir do Excel. {/* i18n */}</CardDescription>
+            </div>
+            <Link href="/app/setup" className={buttonVariants({ size: "sm" })}>
+              Começar {/* i18n */}
+            </Link>
+          </Card>
+        ) : progress.invitesPending > 0 ? (
+          <p className="text-muted-foreground text-sm">
+            <Link href="/app/setup?step=convites" className="underline-offset-4 hover:underline">
+              {progress.invitesPending}{" "}
+              {progress.invitesPending === 1 ? "trabalhador ainda sem convite" : "trabalhadores ainda sem convite"}{" "}
+              {/* i18n */}
+            </Link>
+          </p>
+        ) : null}
         {items.length === 0 ? (
           <EmptyState
             icon={CalendarCheck}
