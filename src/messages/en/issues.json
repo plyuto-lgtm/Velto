@@ -13,5 +13,12 @@
   "siteRemoved": "Site removed",
   "workerRemoved": "Worker removed",
   "resolve": "Resolve",
-  "reopen": "Reopen"
+  "reopen": "Reopen",
+  "detail": "Issue details",
+  "close": "Close",
+  "previous": "Previous issue",
+  "next": "Next issue",
+  "site": "Site",
+  "worker": "Worker",
+  "reported": "Reported"
 }

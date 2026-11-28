@@ -5,15 +5,16 @@ import Link from "next/link";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { isAbsenceReason } from "@/components/cover/labels";
 import { EmptyState } from "@/components/empty-state";
+import { SetupChecklist } from "@/components/today/setup-checklist";
+import { STEP_KEYS, stepsDone } from "@/components/setup/steps";
 import { todayStats, type TodayStat } from "@/components/today/stats";
 import { todayStatusMessage, todayStatusVariant } from "@/components/today/status";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { addDays, utcToZoned, weekStart } from "@/lib/time";
 import { setupProgress } from "@/server/import/import";
 import { store } from "@/server/mock-store";
+import { getSettings } from "@/server/repo/settings";
 import { openCover } from "@/server/repo/cover";
 import { todayBoard } from "@/server/repo/today";
 import { requireOwner } from "@/server/session";
@@ -37,8 +38,15 @@ export default async function TodayPage() {
   const t = await getTranslations("today");
   const tCover = await getTranslations("cover");
   const format = await getFormatter();
-  const [board, progress] = await Promise.all([todayBoard(companyId), setupProgress(companyId)]);
-  const needsSetup = progress.sites === 0 || progress.workers === 0;
+  const tSetup = await getTranslations("setup");
+  const [board, progress, settings] = await Promise.all([
+    todayBoard(companyId),
+    setupProgress(companyId),
+    getSettings(companyId),
+  ]);
+  const done = stepsDone(settings.name, progress);
+  const doneCount = STEP_KEYS.filter((k) => done[k]).length;
+  const allDone = doneCount === STEP_KEYS.length;
   const { date, items, counts, openIssues } = board;
   const s = store();
   const siteName = (id: string) => s.sites.find((x) => x.id === id && x.companyId === companyId)?.name ?? "—";
@@ -60,22 +68,13 @@ export default async function TodayPage() {
     <>
       <PageHeader title={t("title")} description={longDate} />
       <div className="space-y-4 p-6">
-        {needsSetup ? (
-          <Card className="flex-row items-center justify-between gap-4 px-4 py-3">
-            <div className="min-w-0">
-              <CardTitle>{t("setup.title")}</CardTitle>
-              <CardDescription>{t("setup.description")}</CardDescription>
-            </div>
-            <Link href="/app/setup" className={buttonVariants({ size: "sm" })}>
-              {t("setup.start")}
-            </Link>
-          </Card>
-        ) : progress.invitesPending > 0 ? (
-          <p className="text-muted-foreground text-sm">
-            <Link href="/app/setup?step=convites" className="underline-offset-4 hover:underline">
-              {t("invitesPending", { count: progress.invitesPending })}
-            </Link>
-          </p>
+        {!allDone ? (
+          <SetupChecklist
+            title={t("checklist.title")}
+            progressLabel={t("checklist.progress", { done: doneCount, total: STEP_KEYS.length })}
+            actionLabel={t(doneCount === 0 ? "checklist.start" : "checklist.continue")}
+            steps={STEP_KEYS.map((k) => ({ key: k, label: tSetup(`steps.${k}`), done: done[k] }))}
+          />
         ) : null}
         {items.length === 0 ? (
           <EmptyState icon={CalendarCheck} title={t("empty.title")} description={t("empty.description")} />

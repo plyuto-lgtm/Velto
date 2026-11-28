@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -23,13 +23,21 @@ type SiteFormSheetProps = {
   clients: Client[];
   site?: Site;
   trigger: React.ReactNode;
+  /** Open on mount (deep link `?new=1`). Closing drops the query string. */
+  defaultOpen?: boolean;
 };
 
-export function SiteFormSheet({ clients, site, trigger }: SiteFormSheetProps) {
+export function SiteFormSheet({ clients, site, trigger, defaultOpen = false }: SiteFormSheetProps) {
   const t = useTranslations("sites.form");
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(defaultOpen);
+  function onOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next && defaultOpen) router.replace(pathname);
+  }
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
       <SheetContent className="sm:max-w-md" closeLabel={t("close")}>
         <SheetHeader>

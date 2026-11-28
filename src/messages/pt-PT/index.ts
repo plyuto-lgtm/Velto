@@ -12,6 +12,7 @@ import issues from "./issues.json";
 import cover from "./cover.json";
 import messages from "./messages.json";
 import worker from "./worker.json";
+import command from "./command.json";
 
 // One file per area so areas can be translated independently. // keep in sync with the other locale
 const all = {
@@ -29,6 +30,7 @@ const all = {
   cover,
   messages,
   worker,
+  command,
 };
 
 export default all;

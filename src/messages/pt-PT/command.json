@@ -1,0 +1,26 @@
+{
+  "title": "Menu de comandos",
+  "search": "Pesquisar",
+  "placeholder": "Pesquisar ou ir para…",
+  "empty": "Sem resultados",
+  "groups": {
+    "actions": "Ações",
+    "pages": "Páginas",
+    "sites": "Locais",
+    "workers": "Trabalhadores"
+  },
+  "actions": {
+    "newSite": "Novo local",
+    "newWorker": "Novo trabalhador",
+    "importCsv": "Importar CSV",
+    "exportMonth": "Exportar mês"
+  },
+  "pages": {
+    "setup": "Configurar empresa"
+  },
+  "hints": {
+    "navigate": "navegar",
+    "open": "abrir",
+    "close": "fechar"
+  }
+}

@@ -1,11 +1,5 @@
 {
   "title": "Today",
-  "setup": {
-    "title": "Set up your company",
-    "description": "Import sites, workers and schedule from Excel.",
-    "start": "Get started"
-  },
-  "invitesPending": "{count, plural, one {# worker still without an invite} other {# workers still without an invite}}",
   "empty": {
     "title": "No shifts today",
     "description": "Today's shifts appear here, with late arrivals and absences at the top."
@@ -42,5 +36,11 @@
     "in": "In progress",
     "upcoming": "Up next",
     "done": "Completed"
+  },
+  "checklist": {
+    "title": "Finish setup",
+    "start": "Start",
+    "continue": "Continue",
+    "progress": "{done} of {total} steps done"
   }
 }

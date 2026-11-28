@@ -31,7 +31,10 @@
     "dayTotal": "{hours} h · {count}",
     "rowWeek": "{hours} h esta semana",
     "uncoveredRow": "Turnos por cobrir",
-    "uncoveredRowMeta": "{hours} h · {count, plural, one {# turno} other {# turnos}}"
+    "uncoveredRowMeta": "{hours} h · {count, plural, one {# turno} other {# turnos}}",
+    "moved": "Turno movido",
+    "undo": "Anular",
+    "undone": "Movimento anulado"
   },
   "chip": {
     "repeated": "Repetido",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -17,13 +17,24 @@ import type { Worker } from "@/server/types";
 
 import { weekdayKey, WEEKDAYS } from "./weekdays";
 
-type Props = { worker?: Worker; trigger: React.ReactNode };
+type Props = {
+  worker?: Worker;
+  trigger: React.ReactNode;
+  /** Open on mount (deep link `?new=1`). Closing drops the query string. */
+  defaultOpen?: boolean;
+};
 
-export function WorkerFormSheet({ worker, trigger }: Props) {
+export function WorkerFormSheet({ worker, trigger, defaultOpen = false }: Props) {
   const t = useTranslations("workers.form");
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(defaultOpen);
+  function onOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next && defaultOpen) router.replace(pathname);
+  }
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
       <SheetContent className="sm:max-w-md" closeLabel={t("close")}>
         <SheetHeader>

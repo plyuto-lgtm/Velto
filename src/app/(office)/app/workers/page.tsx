@@ -14,8 +14,9 @@ import { requireOwner } from "@/server/session";
 import type { Worker } from "@/server/types";
 import { cn } from "@/lib/utils";
 
-export default async function WorkersPage() {
+export default async function WorkersPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const { companyId } = await requireOwner();
+  const { new: openNew } = await searchParams;
   const t = await getTranslations("workers");
   const workers = await listWorkers(companyId);
 
@@ -86,7 +87,7 @@ export default async function WorkersPage() {
         actions={
           <>
             {importLink}
-            <WorkerFormSheet trigger={addButton} />
+            <WorkerFormSheet key={openNew} trigger={addButton} defaultOpen={openNew === "1"} />
           </>
         }
       />
