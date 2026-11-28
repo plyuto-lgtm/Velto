@@ -13,6 +13,11 @@ export const workerInput = z.object({
   language: z.enum(["pt-PT", "en"]),
   contractHoursWeek: z.coerce.number().min(0).max(60),
   availability: z.array(z.coerce.number().int().min(1).max(7)).max(7),
+  channel: z.enum(["whatsapp", "sms"]).default("whatsapp"),
+  replacementOptIn: z.boolean().default(false),
 });
 
-export type WorkerInput = z.infer<typeof workerInput>;
+type ParsedWorker = z.infer<typeof workerInput>;
+/** Channel and opt-in have defaults, so callers may leave them out. */
+export type WorkerInput = Omit<ParsedWorker, "channel" | "replacementOptIn"> &
+  Partial<Pick<ParsedWorker, "channel" | "replacementOptIn">>;

@@ -29,6 +29,7 @@ const shift = (over: Partial<Shift> = {}): Shift => ({
   ruleId: null,
   cancelledAt: null,
   publishedAt: null,
+  publishedWorkerId: null,
   updatedAt: "2026-03-01T09:30:15.000Z",
   ...over,
 });

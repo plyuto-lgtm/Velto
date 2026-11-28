@@ -61,7 +61,12 @@ export function ScheduleToolbar({ view }: { view: ScheduleView }) {
       const res = await publishWeekAction(view.weekStart);
       setConfirming(false);
       if (res.ok) {
-        toast.success("Semana publicada. Os trabalhadores recebem o turno na véspera às 18:00."); // i18n
+        const n = res.messaged ?? 0;
+        toast.success(
+          n === 0
+            ? "Semana publicada"
+            : `Semana publicada · ${n} ${n === 1 ? "trabalhador avisado" : "trabalhadores avisados"}`,
+        ); // i18n
         router.refresh();
       } else {
         toast.error("Não foi possível publicar a semana"); // i18n

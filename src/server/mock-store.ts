@@ -1,5 +1,7 @@
 import type {
   ChecklistItem,
+  CompanySettings,
+  Message,
   ClockEvent,
   Client,
   Consent,
@@ -33,6 +35,8 @@ export type Store = {
   photos: Photo[];
   taskCompletions: TaskCompletion[];
   issues: Issue[];
+  messages: Message[];
+  settings: CompanySettings[];
 };
 
 const C = "company-demo";
@@ -97,6 +101,8 @@ export function seedStore(): Store {
         contractHoursWeek: 20,
         availability: [1, 2, 3, 4, 5],
         inviteStatus: "joined",
+        channel: "whatsapp",
+        replacementOptIn: true,
         calendarToken: "demo-cal-1",
         archivedAt: null,
       },
@@ -109,6 +115,8 @@ export function seedStore(): Store {
         contractHoursWeek: 30,
         availability: [1, 3, 5, 6],
         inviteStatus: "sent",
+        channel: "sms",
+        replacementOptIn: false,
         calendarToken: "demo-cal-2",
         archivedAt: null,
       },
@@ -146,6 +154,19 @@ export function seedStore(): Store {
     photos: [],
     taskCompletions: [],
     issues: [],
+    messages: [],
+    settings: [
+      {
+        companyId: C,
+        name: "Empresa demo",
+        timezone: "Europe/Lisbon",
+        quietStart: "21:00",
+        quietEnd: "08:00",
+        reminderTime: "18:00",
+        smsFallback: true,
+        lateThresholdMin: 10,
+      },
+    ],
   };
 }
 

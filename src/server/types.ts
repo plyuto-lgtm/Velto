@@ -52,6 +52,10 @@ export type Worker = {
   contractHoursWeek: number;
   availability: Weekday[];
   inviteStatus: InviteStatus;
+  /** Where messages go. SMS is also the fallback when WhatsApp fails. */
+  channel: MessageChannel;
+  /** Agreed to get urgent replacement offers, also during quiet hours. */
+  replacementOptIn: boolean;
   /** Secret for the worker's calendar feed URL. Rotating it breaks old subscriptions. */
   calendarToken: string;
   archivedAt: string | null;
@@ -76,6 +80,8 @@ export type Shift = {
   cancelledAt: string | null;
   /** Last time the owner published this shift; null = never published. */
   publishedAt: string | null;
+  /** Worker who was told about the published version (to warn them when it moves away). */
+  publishedWorkerId: Id | null;
   updatedAt: string;
 };
 
@@ -176,4 +182,43 @@ export type Issue = {
   status: "open" | "resolved";
   createdAt: string;
   resolvedAt: string | null;
+};
+
+export type MessageChannel = "whatsapp" | "sms";
+
+export type MessageKind =
+  "invite" | "schedule_published" | "schedule_changed" | "shift_reminder" | "replacement_offer" | "replacement_taken";
+
+export type MessageStatus = "queued" | "sent" | "failed";
+
+/** Outbox row. One per message to one worker. The body never includes access notes. */
+export type Message = {
+  id: Id;
+  companyId: Id;
+  workerId: Id;
+  kind: MessageKind;
+  channel: MessageChannel;
+  body: string;
+  status: MessageStatus;
+  createdAt: string;
+  /** Not sent before this instant (quiet hours). */
+  sendAfter: string;
+  sentAt: string | null;
+  providerId: string | null;
+  error: string | null;
+  /** Same key twice = one message (e.g. one reminder per worker per day). */
+  dedupeKey: string | null;
+};
+
+export type CompanySettings = {
+  companyId: Id;
+  name: string;
+  timezone: string;
+  /** Local "HH:MM". No messages inside this window except urgent replacement offers to opted-in workers. */
+  quietStart: string;
+  quietEnd: string;
+  /** Local "HH:MM" the day before a shift. */
+  reminderTime: string;
+  smsFallback: boolean;
+  lateThresholdMin: number;
 };

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { addDays, isLocalDate } from "@/lib/time";
 import { moveInput, repeatInput, shiftInput } from "@/lib/validation/shift";
 
+import { notifyPublished } from "../messaging/notify";
 import * as repo from "../repo/schedule";
 import { requireOwner } from "../session";
 import { type ActionState, fromError, fromZodError } from "./result";
@@ -95,11 +96,14 @@ export async function endRuleAction(ruleId: string, fromDate: string): Promise<A
   }
 }
 
-export async function publishWeekAction(weekStart: string): Promise<ActionState & { changed?: number }> {
+export async function publishWeekAction(
+  weekStart: string,
+): Promise<ActionState & { changed?: number; messaged?: number }> {
   const { companyId } = await requireOwner();
   if (!isLocalDate(weekStart)) return { ok: false, error: "invalid_date" };
-  const { changed } = await repo.publishWeek(companyId, weekStart);
-  return { ...done(), changed };
+  const result = await repo.publishWeek(companyId, weekStart);
+  const messaged = await notifyPublished(companyId, result);
+  return { ...done(), changed: result.changed, messaged };
 }
 
 export async function copyPreviousWeekAction(weekStart: string): Promise<ActionState & { copied?: number }> {

@@ -24,6 +24,7 @@ function mk(over: { siteId?: string; workerId?: string | null; date: string; sta
     ruleId: null,
     cancelledAt: null,
     publishedAt: null,
+    publishedWorkerId: null,
     updatedAt: "2026-03-01T00:00:00.000Z",
   };
 }
