@@ -42,6 +42,7 @@ function materialize(companyId: Id, monday: string, tz: string) {
         ruleId: rule.id,
         cancelledAt: null,
         publishedAt: null,
+        publishedWorkerId: null,
         updatedAt: now(),
       });
     }
@@ -124,6 +125,7 @@ export async function createShift(
     ruleId,
     cancelledAt: null,
     publishedAt: null,
+    publishedWorkerId: null,
     updatedAt: now(),
   };
   // A repeat whose weekdays exclude the chosen date still creates this one shift.
@@ -177,19 +179,33 @@ export async function endRule(companyId: Id, ruleId: Id, fromDate: string): Prom
 }
 
 /** Marks every shift of the week as published. Returns how many workers' shifts changed. */
-export async function publishWeek(companyId: Id, monday: string): Promise<{ changed: number }> {
+/** A shift workers had not heard about, and who heard about it before (null = nobody). */
+export type PublishedChange = { shift: Shift; previousWorkerId: Id | null };
+
+export async function publishWeek(
+  companyId: Id,
+  monday: string,
+): Promise<{ changed: number; changes: PublishedChange[]; firstPublish: boolean }> {
   const s = store();
+  const firstPublish = !s.weeks.some((w) => w.companyId === companyId && w.weekStart === monday);
   const at = now();
-  let changed = 0;
+  const changes: PublishedChange[] = [];
   for (const x of s.shifts) {
     if (x.companyId !== companyId || !inWeek(x.date, monday)) continue;
-    if (isUnpublished(x)) changed++;
+    if (isUnpublished(x)) {
+      // A shift cancelled before anyone heard of it needs no message.
+      if (!(x.cancelledAt !== null && x.publishedAt === null)) {
+        changes.push({ shift: { ...x }, previousWorkerId: x.publishedWorkerId });
+      }
+    }
     x.publishedAt = at;
+    x.publishedWorkerId = x.cancelledAt === null ? x.workerId : null;
     x.updatedAt = x.updatedAt > at ? x.updatedAt : at;
   }
+  const changed = changes.length;
   const week: ScheduleWeek = { companyId, weekStart: monday, publishedAt: at };
   s.weeks = s.weeks.filter((w) => !(w.companyId === companyId && w.weekStart === monday)).concat(week);
-  return { changed };
+  return { changed, changes, firstPublish };
 }
 
 /** Copies active shifts of one week to the next, skipping rule shifts (the rule already covers them). */

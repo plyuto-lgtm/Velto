@@ -21,6 +21,8 @@ export async function createWorker(companyId: Id, input: WorkerInput): Promise<W
     id: newId("worker"),
     companyId,
     ...input,
+    channel: input.channel ?? "whatsapp",
+    replacementOptIn: input.replacementOptIn ?? false,
     availability: input.availability as Weekday[],
     inviteStatus: "not_sent",
     calendarToken: crypto.randomUUID(),
@@ -51,10 +53,4 @@ export async function updateWorker(companyId: Id, workerId: Id, input: WorkerInp
 
 export async function archiveWorker(companyId: Id, workerId: Id): Promise<void> {
   findWorker(companyId, workerId).archivedAt = new Date().toISOString();
-}
-
-/** M3 sends the SMS. For now it only marks the invite as sent. */
-export async function markInviteSent(companyId: Id, workerId: Id): Promise<void> {
-  const worker = findWorker(companyId, workerId);
-  if (worker.inviteStatus === "not_sent") worker.inviteStatus = "sent";
 }

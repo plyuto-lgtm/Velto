@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 
+import { appUrl } from "@/lib/site-url";
 import { workerInput } from "@/lib/validation/worker";
 
+import { notifyInvite } from "../messaging/notify";
 import { createInvite } from "../repo/worker-app";
 import * as repo from "../repo/workers";
 import { requireOwner } from "../session";
@@ -16,6 +18,8 @@ function parseWorker(fd: FormData) {
     language: String(fd.get("language") ?? "pt-PT"),
     contractHoursWeek: String(fd.get("contractHoursWeek") ?? ""),
     availability: fd.getAll("availability").map(String),
+    channel: String(fd.get("channel") ?? "whatsapp"),
+    replacementOptIn: fd.get("replacementOptIn") === "on",
   });
 }
 
@@ -57,27 +61,16 @@ export async function archiveWorkerAction(workerId: string): Promise<ActionState
   }
 }
 
-export async function sendInviteAction(workerId: string): Promise<ActionState> {
-  const { companyId } = await requireOwner();
-  try {
-    await repo.markInviteSent(companyId, workerId);
-    revalidatePath(`/app/workers/${workerId}`);
-    revalidatePath("/app/workers");
-    return { ok: true };
-  } catch (e) {
-    return fromError(e);
-  }
-}
-
-/** Creates a fresh join link for the worker. Until SMS (M4) the owner copies and sends it. */
+/** Creates a fresh join link and sends it to the worker. Returns the link so the owner can also copy it. */
 export async function createInviteLinkAction(workerId: string): Promise<ActionState & { url?: string }> {
   const { companyId } = await requireOwner();
   try {
     const token = await createInvite(companyId, workerId);
+    const url = appUrl(`/w/join/${token}`);
+    await notifyInvite(companyId, workerId, url);
     revalidatePath(`/app/workers/${workerId}`);
     revalidatePath("/app/workers");
-    const origin = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
-    return { ok: true, url: `${origin}/w/join/${token}` };
+    return { ok: true, url };
   } catch (e) {
     return fromError(e);
   }

@@ -14,6 +14,7 @@ const messages: Record<string, string> = {
   rule_not_found: "Repetição não encontrada",
   invalid_date: "Data inválida",
   invalid_time: "Hora inválida",
+  invalid_time: "Hora inválida",
   invite_invalid: "Este link já não é válido. Peça um novo.",
   accept_required: "Aceite o aviso de privacidade para continuar",
   qr_invalid: "Este código não é desta empresa",

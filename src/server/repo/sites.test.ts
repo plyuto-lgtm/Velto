@@ -48,6 +48,8 @@ beforeEach(() =>
     photos: [],
     taskCompletions: [],
     issues: [],
+    messages: [],
+    settings: [],
   }),
 );
 
