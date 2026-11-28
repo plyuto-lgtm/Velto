@@ -27,7 +27,10 @@ export function WorkerFormSheet({ worker, trigger }: Props) {
         <SheetHeader>
           <SheetTitle>{worker ? "Editar trabalhador" : "Novo trabalhador"}</SheetTitle> {/* i18n */}
           <SheetDescription>
-            {worker ? "Atualize os dados do trabalhador." : "O convite segue por SMS depois de guardar."} {/* i18n */}
+            {worker
+              ? "Atualize os dados do trabalhador."
+              : "Depois de guardar, envie o convite na página do trabalhador."}{" "}
+            {/* i18n */}
           </SheetDescription>
         </SheetHeader>
         <WorkerForm worker={worker} onDone={() => setOpen(false)} />
@@ -52,7 +55,8 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
 
   const fe = state.fieldErrors ?? {};
   const err = (k: string) => errorMessage(fe[k]);
-  const phoneHint = "Recebe o convite por SMS"; // i18n
+  const phoneHint = "Recebe mensagens por WhatsApp ou SMS"; // i18n
+  const optInHint = "Pode receber estas ofertas fora do horário de silêncio"; // i18n
   const nameError = err("name");
   const phoneError = err("phone");
   const hoursError = err("contractHoursWeek");
@@ -88,6 +92,12 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
           aria-describedby={describedBy("worker-phone", { hint: phoneHint, error: phoneError })}
         />
       </FormField>
+      <FormField id="worker-channel" label="Canal" /* i18n */ error={err("channel")}>
+        <NativeSelect id="worker-channel" name="channel" defaultValue={worker?.channel ?? "whatsapp"}>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="sms">SMS</option>
+        </NativeSelect>
+      </FormField>
       <FormField id="worker-language" label="Língua" /* i18n */ error={err("language")}>
         <NativeSelect id="worker-language" name="language" defaultValue={worker?.language ?? "pt-PT"}>
           <option value="pt-PT">Português</option>
@@ -109,6 +119,24 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
           aria-describedby={describedBy("worker-hours", { error: hoursError })}
         />
       </FormField>
+      <div className="flex items-start gap-3">
+        <input
+          id="worker-opt-in"
+          type="checkbox"
+          name="replacementOptIn"
+          defaultChecked={worker?.replacementOptIn}
+          aria-describedby="worker-opt-in-hint"
+          className="border-input accent-primary focus-visible:ring-ring/50 mt-0.5 size-4 shrink-0 rounded-sm focus-visible:ring-[3px]"
+        />
+        <div className="grid gap-1">
+          <label htmlFor="worker-opt-in" className="text-sm leading-none font-medium">
+            Aceita ofertas urgentes de substituição {/* i18n */}
+          </label>
+          <p id="worker-opt-in-hint" className="text-muted-foreground text-sm">
+            {optInHint}
+          </p>
+        </div>
+      </div>
       <fieldset
         className="grid gap-1.5"
         aria-invalid={!!availError}

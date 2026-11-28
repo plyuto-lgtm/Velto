@@ -1,17 +1,38 @@
-import { Settings } from "lucide-react";
-
-import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/app-shell/page-header";
+import { MessageList } from "@/components/messages/message-list";
+import { SettingsForm } from "@/components/settings/settings-form";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { listMessages } from "@/server/repo/messages";
+import { getSettings } from "@/server/repo/settings";
+import { listWorkers } from "@/server/repo/workers";
+import { requireOwner } from "@/server/session";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const { companyId } = await requireOwner();
+  const [settings, messages, workers] = await Promise.all([
+    getSettings(companyId),
+    listMessages(companyId, { limit: 50 }),
+    listWorkers(companyId),
+  ]);
+  const workerNames = Object.fromEntries(workers.map((w) => [w.id, w.name]));
+
   return (
     <>
       <PageHeader title="Definições" /* i18n */ />
-      <EmptyState
-        icon={Settings}
-        title="Definições da empresa" // i18n
-        description="Empresa, fuso horário, horas de silêncio, limite de atraso e formato de exportação." // i18n
-      />
+      <div className="grid max-w-3xl gap-4 px-6 py-6">
+        <Card className="gap-4 p-6">
+          <CardTitle>Empresa e mensagens {/* i18n */}</CardTitle>
+          <SettingsForm settings={settings} />
+        </Card>
+        <Card className="gap-3 p-6">
+          <CardTitle>Mensagens enviadas {/* i18n */}</CardTitle>
+          <CardDescription>
+            Envio real por WhatsApp/SMS fica ativo quando as contas estiverem ligadas. Até lá as mensagens ficam
+            registadas aqui. {/* i18n */}
+          </CardDescription>
+          <MessageList messages={messages} workerNames={workerNames} />
+        </Card>
+      </div>
     </>
   );
 }

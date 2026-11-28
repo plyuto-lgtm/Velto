@@ -41,6 +41,7 @@ export function InviteLinkPanel({ workerId }: { workerId: string }) {
             const res = await createInviteLinkAction(workerId);
             if (res.ok && res.url) {
               setUrl(res.url);
+              toast.success("Convite enviado"); // i18n
               router.refresh();
             } else toast.error(errorMessage(res.ok ? undefined : res.error) ?? "");
           })
@@ -64,7 +65,8 @@ export function InviteLinkPanel({ workerId }: { workerId: string }) {
             </Button>
           </div>
           <p className="text-muted-foreground text-xs">
-            Envie por SMS ou WhatsApp. Válido 7 dias. Um link novo anula o anterior. {/* i18n */}
+            O link também foi enviado ao trabalhador por mensagem. Válido 7 dias. Um link novo anula o anterior.{" "}
+            {/* i18n */}
           </p>
         </div>
       ) : null}
