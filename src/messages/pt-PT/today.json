@@ -1,11 +1,5 @@
 {
   "title": "Hoje",
-  "setup": {
-    "title": "Configure a sua empresa",
-    "description": "Importe locais, trabalhadores e horário a partir do Excel.",
-    "start": "Começar"
-  },
-  "invitesPending": "{count, plural, one {# trabalhador ainda sem convite} other {# trabalhadores ainda sem convite}}",
   "empty": {
     "title": "Sem turnos hoje",
     "description": "Os turnos de hoje aparecem aqui, com atrasos e faltas no topo."
@@ -42,5 +36,11 @@
     "in": "Em curso",
     "upcoming": "A seguir",
     "done": "Concluído"
+  },
+  "checklist": {
+    "title": "Concluir configuração",
+    "start": "Começar",
+    "continue": "Continuar",
+    "progress": "{done} de {total} passos concluídos"
   }
 }

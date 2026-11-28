@@ -13,5 +13,12 @@
   "siteRemoved": "Local removido",
   "workerRemoved": "Trabalhador removido",
   "resolve": "Resolver",
-  "reopen": "Reabrir"
+  "reopen": "Reabrir",
+  "detail": "Detalhes da ocorrência",
+  "close": "Fechar",
+  "previous": "Ocorrência anterior",
+  "next": "Ocorrência seguinte",
+  "site": "Local",
+  "worker": "Trabalhador",
+  "reported": "Reportada"
 }

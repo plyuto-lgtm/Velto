@@ -31,7 +31,10 @@
     "dayTotal": "{hours} h · {count}",
     "rowWeek": "{hours} h this week",
     "uncoveredRow": "Uncovered shifts",
-    "uncoveredRowMeta": "{hours} h · {count, plural, one {# shift} other {# shifts}}"
+    "uncoveredRowMeta": "{hours} h · {count, plural, one {# shift} other {# shifts}}",
+    "moved": "Shift moved",
+    "undo": "Undo",
+    "undone": "Move undone"
   },
   "chip": {
     "repeated": "Repeated",

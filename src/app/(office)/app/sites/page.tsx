@@ -10,8 +10,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { listClients, listSites, type SiteRow } from "@/server/repo/sites";
 import { requireOwner } from "@/server/session";
 
-export default async function SitesPage() {
+export default async function SitesPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const { companyId } = await requireOwner();
+  const { new: openNew } = await searchParams;
   const [t, format] = await Promise.all([getTranslations("sites.list"), getFormatter()]);
   const [sites, clients] = await Promise.all([listSites(companyId), listClients(companyId)]);
 
@@ -62,7 +63,7 @@ export default async function SitesPage() {
         actions={
           <>
             {importLink}
-            <SiteFormSheet clients={clients} trigger={newSiteButton} />
+            <SiteFormSheet key={openNew} clients={clients} trigger={newSiteButton} defaultOpen={openNew === "1"} />
           </>
         }
       />

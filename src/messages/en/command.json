@@ -1,0 +1,26 @@
+{
+  "title": "Command menu",
+  "search": "Search",
+  "placeholder": "Search or jump to…",
+  "empty": "No results",
+  "groups": {
+    "actions": "Actions",
+    "pages": "Pages",
+    "sites": "Sites",
+    "workers": "Workers"
+  },
+  "actions": {
+    "newSite": "New site",
+    "newWorker": "New worker",
+    "importCsv": "Import CSV",
+    "exportMonth": "Export month"
+  },
+  "pages": {
+    "setup": "Set up company"
+  },
+  "hints": {
+    "navigate": "navigate",
+    "open": "open",
+    "close": "close"
+  }
+}

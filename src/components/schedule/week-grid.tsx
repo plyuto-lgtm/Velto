@@ -116,10 +116,34 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
 
   function move(shiftId: string, row: Row, date: string) {
     const target = mode === "site" ? { date, siteId: row.id as string } : { date, workerId: row.id };
+    const prev = view.shifts.find((s) => s.id === shiftId);
+    const original = prev
+      ? mode === "site"
+        ? { date: prev.date, siteId: prev.siteId }
+        : { date: prev.date, workerId: prev.workerId ?? null }
+      : null;
     startTransition(async () => {
       const res = await moveShiftAction(shiftId, target);
-      if (!res.ok)
+      if (!res.ok) {
         toast.error(errorMessage(res.error ?? Object.values(res.fieldErrors ?? {})[0]) ?? t("grid.moveError"));
+        return;
+      }
+      if (!original) return;
+      toast.success(t("grid.moved"), {
+        duration: 6000,
+        action: {
+          label: t("grid.undo"),
+          onClick: () => {
+            void moveShiftAction(shiftId, original).then((undo) => {
+              if (undo.ok) toast.success(t("grid.undone"), { duration: 3000 });
+              else
+                toast.error(
+                  errorMessage(undo.error ?? Object.values(undo.fieldErrors ?? {})[0]) ?? t("grid.moveError"),
+                );
+            });
+          },
+        },
+      });
     });
   }
 

@@ -10,7 +10,16 @@ import { Button } from "@/components/ui/button";
 import { useErrorMessage } from "@/lib/error-messages";
 import { setIssueStatusAction } from "@/server/actions/issues";
 
-export function IssueStatusButton({ issueId, status }: { issueId: string; status: "open" | "resolved" }) {
+export function IssueStatusButton({
+  issueId,
+  status,
+  nextHref,
+}: {
+  issueId: string;
+  status: "open" | "resolved";
+  /** Where to go after success (e.g. the neighbouring issue) instead of just refreshing. */
+  nextHref?: string;
+}) {
   const t = useTranslations("issues");
   const errorMessage = useErrorMessage();
   const [pending, start] = useTransition();
@@ -24,8 +33,10 @@ export function IssueStatusButton({ issueId, status }: { issueId: string; status
       onClick={() =>
         start(async () => {
           const res = await setIssueStatusAction(issueId, next);
-          if (res.ok) router.refresh();
-          else toast.error(errorMessage(res.error) ?? "");
+          if (res.ok) {
+            if (nextHref) router.replace(nextHref, { scroll: false });
+            else router.refresh();
+          } else toast.error(errorMessage(res.error) ?? "");
         })
       }
     >
