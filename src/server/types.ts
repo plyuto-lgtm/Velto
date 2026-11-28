@@ -222,3 +222,32 @@ export type CompanySettings = {
   smsFallback: boolean;
   lateThresholdMin: number;
 };
+
+export type AbsenceReason = "sick" | "family" | "transport" | "other";
+
+/** A worker can't do one shift. The shift becomes uncovered; the record stays for month end. */
+export type Absence = {
+  id: Id;
+  companyId: Id;
+  workerId: Id;
+  shiftId: Id;
+  reason: AbsenceReason;
+  note: string | null;
+  /** "worker:<id>" when reported from the phone, "owner:<id>" when entered in the office. */
+  actor: string;
+  createdAt: string;
+};
+
+export type OfferStatus = "pending" | "accepted" | "declined" | "too_late";
+
+/** Replacement offer for one uncovered shift to one worker. The first yes takes the shift. */
+export type ReplacementOffer = {
+  id: Id;
+  companyId: Id;
+  shiftId: Id;
+  workerId: Id;
+  tokenHash: string;
+  status: OfferStatus;
+  createdAt: string;
+  answeredAt: string | null;
+};

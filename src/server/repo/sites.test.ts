@@ -50,6 +50,8 @@ beforeEach(() =>
     issues: [],
     messages: [],
     settings: [],
+    absences: [],
+    offers: [],
   }),
 );
 

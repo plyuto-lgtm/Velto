@@ -1,4 +1,5 @@
 import type {
+  Absence,
   ChecklistItem,
   CompanySettings,
   Message,
@@ -8,6 +9,7 @@ import type {
   DeviceSession,
   Issue,
   Photo,
+  ReplacementOffer,
   RecurrenceRule,
   ScheduleWeek,
   Shift,
@@ -37,6 +39,8 @@ export type Store = {
   issues: Issue[];
   messages: Message[];
   settings: CompanySettings[];
+  absences: Absence[];
+  offers: ReplacementOffer[];
 };
 
 const C = "company-demo";
@@ -155,6 +159,8 @@ export function seedStore(): Store {
     taskCompletions: [],
     issues: [],
     messages: [],
+    absences: [],
+    offers: [],
     settings: [
       {
         companyId: C,

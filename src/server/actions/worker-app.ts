@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { stripMetadata } from "@/lib/strip-exif";
+import { absenceInput } from "@/lib/validation/cover";
 
+import * as cover from "../repo/cover";
 import * as repo from "../repo/worker-app";
 import { requireWorker, setWorkerCookie } from "../worker-session";
 import { type ActionState, fromError } from "./result";
@@ -81,6 +83,41 @@ export async function reportIssueAction(_prev: ActionState, fd: FormData): Promi
     });
     revalidatePath("/app/issues");
     return { ok: true };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+/** "Can't come": fields shiftId, reason, note. */
+export async function reportAbsenceAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const { workerId, companyId } = await requireWorker();
+  const parsed = absenceInput.safeParse({
+    shiftId: String(fd.get("shiftId") ?? ""),
+    reason: String(fd.get("reason") ?? ""),
+    note: String(fd.get("note") ?? ""),
+  });
+  if (!parsed.success) return { ok: false, error: "invalid_input" };
+  try {
+    await cover.reportAbsence(companyId, { ...parsed.data, workerId, actor: `worker:${workerId}` });
+    revalidatePath("/w");
+    revalidatePath("/w/week");
+    return { ok: true };
+  } catch (e) {
+    return fromError(e);
+  }
+}
+
+/** Yes/No on a replacement offer link. The token is the proof; no device session needed. */
+export async function answerOfferAction(
+  token: string,
+  accept: boolean,
+): Promise<ActionState & { status?: "pending" | "accepted" | "declined" | "too_late" }> {
+  if (typeof token !== "string" || token.length < 20 || token.length > 100)
+    return { ok: false, error: "offer_invalid" };
+  try {
+    const { status } = await cover.answerOffer(token, accept === true);
+    revalidatePath(`/w/offer/${token}`);
+    return { ok: true, status };
   } catch (e) {
     return fromError(e);
   }
