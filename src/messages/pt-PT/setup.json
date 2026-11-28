@@ -1,0 +1,63 @@
+{
+  "title": "Configurar empresa",
+  "description": "Cinco passos para ter tudo pronto.",
+  "stepsNav": "Passos",
+  "done": "(feito)",
+  "steps": {
+    "empresa": "Empresa",
+    "locais": "Locais",
+    "trabalhadores": "Trabalhadores",
+    "horario": "Horário",
+    "convites": "Convites"
+  },
+  "company": {
+    "text": "Confirme o nome, o fuso horário e as regras da empresa nas definições.",
+    "open": "Abrir definições"
+  },
+  "invites": {
+    "allSent": "Todos os convites foram enviados",
+    "goToday": "Ir para Hoje",
+    "pending": "{count} por enviar.",
+    "note": "Cada trabalhador recebe um link por WhatsApp ou SMS. Nada é instalado.",
+    "send": "Enviar convites ({count})",
+    "sending": "A enviar…",
+    "sent": "{count, plural, one {# convite enviado} other {# convites enviados}}"
+  },
+  "templateFile": {
+    "sites": "velto-modelo-locais.csv",
+    "workers": "velto-modelo-trabalhadores.csv",
+    "schedule": "velto-modelo-horario.csv"
+  },
+  "import": {
+    "tooBig": "Ficheiro demasiado grande (máx. 1 MB)",
+    "invalidFile": "Ficheiro inválido",
+    "imported": "{count, plural, one {# importado} other {# importados}}",
+    "step1": "1. Descarregue o modelo",
+    "templateButton": "Modelo CSV",
+    "required": "(obrigatório)",
+    "step2": "2. Preencha no Excel e guarde como CSV",
+    "scheduleHint": "Cada linha cria um turno que se repete nesses dias. Pode ajustar depois no horário.",
+    "addOneByOne": "Ou <link>adicione um a um</link>.",
+    "step3": "3. Carregue o ficheiro",
+    "next": "Seguinte",
+    "missingColumns": "Faltam colunas: {columns}",
+    "tooMany": "Só as primeiras 500 linhas",
+    "ready": "{count, plural, one {# linha pronta} other {# linhas prontas}}",
+    "withErrors": "{count} com erros",
+    "errorsHeader": "Erros",
+    "importButton": "{count, plural, one {Importar # linha} other {Importar # linhas}}",
+    "errors": {
+      "required": "Falta {column}",
+      "phone": "Telemóvel inválido",
+      "phoneTaken": "Telemóvel já existe",
+      "phoneTwice": "Telemóvel repetido no ficheiro",
+      "number": "{column}: número inválido",
+      "days": "Dias inválidos (ex.: seg,qua,sex)",
+      "time": "{column}: hora inválida (ex.: 07:00)",
+      "date": "Data inválida (ex.: 07/12/2026)",
+      "site": "Local não encontrado",
+      "worker": "Trabalhador não encontrado",
+      "siteExists": "Local já existe"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "title": "Definições",
+  "company": {
+    "title": "Empresa e mensagens"
+  },
+  "initial": {
+    "title": "Configuração inicial",
+    "description": "Importe locais, trabalhadores e horário a partir do Excel.",
+    "open": "Abrir assistente"
+  },
+  "messages": {
+    "title": "Mensagens enviadas",
+    "description": "Envio real por WhatsApp/SMS fica ativo quando as contas estiverem ligadas. Até lá as mensagens ficam registadas aqui."
+  },
+  "form": {
+    "name": "Nome da empresa",
+    "quietStart": "Silêncio: início",
+    "quietEnd": "Silêncio: fim",
+    "quietNote": "Nenhuma mensagem neste intervalo, exceto ofertas urgentes a quem aceitou",
+    "reminderTime": "Hora do lembrete",
+    "reminderHint": "Na véspera de cada turno, uma mensagem por trabalhador",
+    "smsFallback": "Enviar por SMS se o WhatsApp falhar",
+    "lateThreshold": "Limite de atraso (minutos)",
+    "saved": "Definições guardadas",
+    "saving": "A guardar…",
+    "save": "Guardar"
+  }
+}

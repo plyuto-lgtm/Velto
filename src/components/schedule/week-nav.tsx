@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -16,26 +17,27 @@ function href(week: string | null, mode: Mode) {
 }
 
 export function WeekNav({ weekStart, mode }: { weekStart: string; mode: Mode }) {
+  const t = useTranslations("schedule.nav");
   const toggle: { mode: Mode; label: string }[] = [
-    { mode: "site", label: "Por local" }, // i18n
-    { mode: "worker", label: "Por trabalhador" }, // i18n
+    { mode: "site", label: t("bySite") },
+    { mode: "worker", label: t("byWorker") },
   ];
   return (
-    <nav aria-label="Navegação da semana" /* i18n */ className="flex items-center gap-3">
+    <nav aria-label={t("ariaLabel")} className="flex items-center gap-3">
       <div className="flex items-center gap-1">
         <Link
           href={href(addDays(weekStart, -7), mode)}
-          aria-label="Semana anterior" // i18n
+          aria-label={t("previous")}
           className={buttonVariants({ variant: "outline", size: "icon" })}
         >
           <ChevronLeft aria-hidden="true" />
         </Link>
         <Link href={href(null, mode)} className={buttonVariants({ variant: "outline", size: "default" })}>
-          Hoje {/* i18n */}
+          {t("today")}
         </Link>
         <Link
           href={href(addDays(weekStart, 7), mode)}
-          aria-label="Semana seguinte" // i18n
+          aria-label={t("next")}
           className={buttonVariants({ variant: "outline", size: "icon" })}
         >
           <ChevronRight aria-hidden="true" />

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { describedBy, FormField } from "@/components/form-field";
@@ -10,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { createClientAction } from "@/server/actions/sites";
 import { createSiteAction, updateSiteAction } from "@/server/actions/sites";
 import { initialActionState, type ActionState } from "@/server/actions/result";
@@ -25,17 +26,15 @@ type SiteFormSheetProps = {
 };
 
 export function SiteFormSheet({ clients, site, trigger }: SiteFormSheetProps) {
+  const t = useTranslations("sites.form");
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent className="sm:max-w-md" closeLabel="Fechar" /* i18n */>
+      <SheetContent className="sm:max-w-md" closeLabel={t("close")}>
         <SheetHeader>
-          <SheetTitle>{site ? "Editar local" : "Novo local"}</SheetTitle> {/* i18n */}
-          <SheetDescription>
-            {site ? "Atualize os dados deste local." : "Indique o cliente, a morada e as horas de contrato."}{" "}
-            {/* i18n */}
-          </SheetDescription>
+          <SheetTitle>{site ? t("titleEdit") : t("titleNew")}</SheetTitle>
+          <SheetDescription>{site ? t("descriptionEdit") : t("descriptionNew")}</SheetDescription>
         </SheetHeader>
         {/* Mounted only while open, so the form state resets on every open. */}
         <SiteForm clients={clients} site={site} onDone={() => setOpen(false)} />
@@ -45,6 +44,8 @@ export function SiteFormSheet({ clients, site, trigger }: SiteFormSheetProps) {
 }
 
 function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; onDone: () => void }) {
+  const t = useTranslations("sites.form");
+  const errorMessage = useErrorMessage();
   const router = useRouter();
   const action = site ? updateSiteAction.bind(null, site.id) : createSiteAction;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, initialActionState);
@@ -62,10 +63,10 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
   useEffect(() => {
     if (!state.ok || handled.current === state) return;
     handled.current = state;
-    toast.success("Local guardado"); // i18n
+    toast.success(t("saved"));
     onDone();
     if (!site && state.id) router.push(`/app/sites/${state.id}`);
-  }, [state, site, onDone, router]);
+  }, [state, site, onDone, router, t]);
 
   function createClient() {
     const fd = new FormData();
@@ -97,12 +98,12 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
   const fe = state.fieldErrors ?? {};
   const err = (key: string) => errorMessage(fe[key]);
   const clientFieldError = err("clientId");
-  const notesHint = "Chave, código do alarme, contacto. Só visível para si."; // i18n
+  const notesHint = t("accessNotesHint");
   const creatingClient = clientId === NEW_CLIENT;
 
   return (
     <form action={formAction} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
-      <FormField id="site-client" label="Cliente" error={clientFieldError}>
+      <FormField id="site-client" label={t("client")} error={clientFieldError}>
         <NativeSelect
           id="site-client"
           value={clientId}
@@ -112,14 +113,14 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
           required
         >
           <option value="" disabled>
-            Selecione um cliente {/* i18n */}
+            {t("selectClient")}
           </option>
           {allClients.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
-          <option value={NEW_CLIENT}>+ Novo cliente {/* i18n */}</option>
+          <option value={NEW_CLIENT}>{t("newClientOption")}</option>
         </NativeSelect>
       </FormField>
       {/* The select value must not be submitted as "__new__"; the real id is sent below. */}
@@ -127,7 +128,7 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
 
       {creatingClient ? (
         <div className="border-border bg-muted/40 grid gap-3 rounded-md border p-3">
-          <FormField id="new-client-name" label="Nome do cliente" error={errorMessage(clientErrors.name)}>
+          <FormField id="new-client-name" label={t("newClientName")} error={errorMessage(clientErrors.name)}>
             <Input
               id="new-client-name"
               value={newName}
@@ -136,7 +137,7 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
               aria-describedby={describedBy("new-client-name", { error: errorMessage(clientErrors.name) })}
             />
           </FormField>
-          <FormField id="new-client-nif" label="NIF (opcional)" error={errorMessage(clientErrors.nif)}>
+          <FormField id="new-client-nif" label={t("newClientNif")} error={errorMessage(clientErrors.nif)}>
             <Input
               id="new-client-nif"
               inputMode="numeric"
@@ -152,12 +153,12 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
             </p>
           ) : null}
           <Button type="button" variant="outline" size="sm" onClick={createClient} disabled={clientPending}>
-            {clientPending ? "A criar…" : "Criar cliente"} {/* i18n */}
+            {clientPending ? t("creatingClient") : t("createClient")}
           </Button>
         </div>
       ) : null}
 
-      <FormField id="site-name" label="Nome" error={err("name")}>
+      <FormField id="site-name" label={t("name")} error={err("name")}>
         <Input
           id="site-name"
           name="name"
@@ -168,7 +169,7 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
         />
       </FormField>
 
-      <FormField id="site-address" label="Morada" error={err("address")}>
+      <FormField id="site-address" label={t("address")} error={err("address")}>
         <Input
           id="site-address"
           name="address"
@@ -179,7 +180,7 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
         />
       </FormField>
 
-      <FormField id="site-hours" label="Horas de contrato por mês" error={err("contractHoursMonth")}>
+      <FormField id="site-hours" label={t("hoursMonth")} error={err("contractHoursMonth")}>
         <Input
           id="site-hours"
           name="contractHoursMonth"
@@ -194,7 +195,7 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
         />
       </FormField>
 
-      <FormField id="site-notes" label="Notas de acesso" hint={notesHint} error={err("accessNotes")}>
+      <FormField id="site-notes" label={t("accessNotes")} hint={notesHint} error={err("accessNotes")}>
         <Textarea
           id="site-notes"
           name="accessNotes"
@@ -213,10 +214,10 @@ function SiteForm({ clients, site, onDone }: { clients: Client[]; site?: Site; o
 
       <div className="mt-auto flex justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onDone}>
-          Cancelar {/* i18n */}
+          {t("cancel")}
         </Button>
         <Button type="submit" disabled={pending || creatingClient}>
-          {pending ? "A guardar…" : "Guardar"} {/* i18n */}
+          {pending ? t("saving") : t("save")}
         </Button>
       </div>
     </form>

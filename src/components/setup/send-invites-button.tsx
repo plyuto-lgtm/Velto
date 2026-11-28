@@ -2,13 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { sendAllInvitesAction } from "@/server/actions/import";
 
 export function SendInvitesButton({ pending }: { pending: number }) {
+  const t = useTranslations("setup.invites");
+  const errorMessage = useErrorMessage();
   const router = useRouter();
   const [busy, start] = useTransition();
 
@@ -19,14 +22,14 @@ export function SendInvitesButton({ pending }: { pending: number }) {
         toast.error(errorMessage(res.error));
         return;
       }
-      toast.success(`${res.sent ?? 0} convites enviados`); // i18n
+      toast.success(t("sent", { count: res.sent ?? 0 }));
       router.refresh();
     });
   }
 
   return (
     <Button onClick={send} disabled={busy || pending === 0}>
-      {busy ? "A enviar…" : `Enviar convites (${pending})`}
+      {busy ? t("sending") : t("send", { count: pending })}
     </Button>
   );
 }

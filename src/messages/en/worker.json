@@ -1,0 +1,104 @@
+{
+  "tabs": {
+    "nav": "Navigation",
+    "today": "Today",
+    "week": "Week",
+    "hours": "Hours"
+  },
+  "today": {
+    "greeting": "Hi, {name}",
+    "noShifts": "No shifts today",
+    "viewWeek": "View week",
+    "tomorrow": "Tomorrow",
+    "notStarted": "Not started",
+    "hereSince": "On site since {time}",
+    "cantGo": "I can't go",
+    "scanHint": "Scan the QR code on site to check in and out.",
+    "reportProblem": "Report an issue"
+  },
+  "week": {
+    "title": "Upcoming shifts",
+    "empty": "No shifts in the next 2 weeks",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "cantGo": "I can't go",
+    "addToCalendar": "Add to my calendar"
+  },
+  "hours": {
+    "thisMonth": "This month",
+    "empty": "No hours yet this month",
+    "inProgress": "in progress",
+    "value": "{hours} h"
+  },
+  "absence": {
+    "notFound": "Shift not found",
+    "back": "Back",
+    "reason": "Reason",
+    "reasons": {
+      "sick": "Sick",
+      "family": "Family",
+      "transport": "Transport",
+      "other": "Other"
+    },
+    "note": "Note (optional)",
+    "submit": "Notify",
+    "sent": "We have let your manager know"
+  },
+  "offer": {
+    "invalid": "This link is no longer valid",
+    "accepted": "The shift is yours",
+    "viewDay": "View my day",
+    "declined": "Thanks for your reply",
+    "covered": "This shift has already been covered. Thanks!",
+    "accept": "Yes, I accept",
+    "decline": "I can't"
+  },
+  "join": {
+    "invalid": "This link is no longer valid. Ask your manager for a new one.",
+    "greeting": "Hi, {name}",
+    "language": "Language",
+    "privacy": "Privacy",
+    "bullet1": "We record check-in and check-out times, the site and task photos.",
+    "bullet2": "Location: a single point at check-in, and only if the company enables it.",
+    "bullet3": "We never track your location continuously.",
+    "bullet4": "Your phone number is only visible to the company.",
+    "bullet5": "Time records are kept for 5 years, as required by law. You can ask for a copy.",
+    "version": "Version {version}",
+    "accept": "I have read and accept",
+    "start": "Get started"
+  },
+  "noAccess": {
+    "title": "Open the link you received by SMS"
+  },
+  "scan": {
+    "invalidQr": "Invalid QR code",
+    "checkedIn": "Checked in {time}",
+    "checkedOut": "Checked out {time}",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "back": "Back"
+  },
+  "report": {
+    "sent": "Sent to your manager",
+    "back": "Back",
+    "site": "Site",
+    "whatHappened": "What happened?",
+    "photoChosen": "Chosen photo",
+    "addPhoto": "Add photo",
+    "send": "Send"
+  },
+  "checklist": {
+    "title": "Tasks",
+    "progress": "{count} of {total}",
+    "done": "Done",
+    "complete": "Complete: {task}",
+    "photo": "Photo: {task}"
+  },
+  "copyLink": {
+    "copy": "Copy link",
+    "copied": "Copied"
+  },
+  "calendar": {
+    "name": "Velto · Shifts"
+  }
+}

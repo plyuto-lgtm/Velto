@@ -2,14 +2,17 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { CheckCircle2, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { setIssueStatusAction } from "@/server/actions/issues";
 
 export function IssueStatusButton({ issueId, status }: { issueId: string; status: "open" | "resolved" }) {
+  const t = useTranslations("issues");
+  const errorMessage = useErrorMessage();
   const [pending, start] = useTransition();
   const router = useRouter();
   const next = status === "open" ? "resolved" : "open";
@@ -27,7 +30,7 @@ export function IssueStatusButton({ issueId, status }: { issueId: string; status
       }
     >
       {status === "open" ? <CheckCircle2 aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
-      {status === "open" ? "Resolver" : "Reabrir"} {/* i18n */}
+      {status === "open" ? t("resolve") : t("reopen")}
     </Button>
   );
 }

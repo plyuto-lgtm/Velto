@@ -1,0 +1,129 @@
+{
+  "page": {
+    "title": "Schedule",
+    "import": "Import schedule",
+    "emptyTitle": "You can't plan shifts yet",
+    "emptyDescription": "Add at least one site and one worker to plan the week.",
+    "sites": "Sites",
+    "workers": "Workers",
+    "uncoveredCount": "{count, plural, one {# shift to cover} other {# shifts to cover}}",
+    "absence": "Absence: {reason}"
+  },
+  "nav": {
+    "ariaLabel": "Week navigation",
+    "previous": "Previous week",
+    "next": "Next week",
+    "today": "Today",
+    "bySite": "By site",
+    "byWorker": "By worker"
+  },
+  "grid": {
+    "tableLabel": "Weekly schedule",
+    "colSite": "Site",
+    "colWorker": "Worker",
+    "colHours": "Hours",
+    "noWorker": "No worker",
+    "contractWeek": "{hours} h/week",
+    "hoursMonth": "{hours} / {limit} h month",
+    "hoursWeek": "{hours} / {limit} h",
+    "overContract": "Over contracted hours",
+    "addShift": "Add shift, {row}, {day}",
+    "moveError": "Error"
+  },
+  "chip": {
+    "repeated": "Repeated",
+    "warning": "Warning",
+    "unpublished": "Not published",
+    "noWorker": "No worker"
+  },
+  "toolbar": {
+    "unpublished": "{count, plural, one {# change to publish} other {# changes to publish}}",
+    "publishedAt": "Published {time}",
+    "draft": "Draft",
+    "warnings": "{count, plural, one {# warning} other {# warnings}}",
+    "copyWeek": "Copy previous week",
+    "copied": "{count, plural, one {# shift copied} other {# shifts copied}}",
+    "copyFailed": "Could not copy the week",
+    "cancel": "Cancel",
+    "confirmPublish": "Confirm: send to {recipients, plural, one {# worker} other {# workers}}?",
+    "confirmPublishWarnings": "Confirm: send to {recipients, plural, one {# worker} other {# workers}} (with {warnings, plural, one {# warning} other {# warnings}})?",
+    "publish": "Publish week",
+    "published": "Week published",
+    "publishedNotified": "Week published · {count, plural, one {# worker notified} other {# workers notified}}",
+    "publishFailed": "Could not publish the week"
+  },
+  "warning": {
+    "doubleBooking": "{worker} has two shifts at the same time ({when})",
+    "workerOverHours": "{worker}: {planned} h planned, contract {contract} h",
+    "siteOverHours": "{site}: {planned} h planned this month, contract {contract} h",
+    "uncovered": "Shift without a worker: {site}, {when}",
+    "uncoveredNoWhen": "Shift without a worker: {site}",
+    "fallbackWorker": "Worker",
+    "fallbackSite": "Site"
+  },
+  "weekday": {
+    "short": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "lower": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "name": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    }
+  },
+  "sheet": {
+    "close": "Close",
+    "editTitle": "Edit shift",
+    "newTitle": "New shift",
+    "editDescription": "Update the shift details.",
+    "newDescription": "Plan a shift at a site.",
+    "saved": "Shift saved",
+    "created": "Shift created",
+    "cancelled": "Shift cancelled",
+    "ruleEnded": "Repeat ended",
+    "absenceRecorded": "Absence recorded",
+    "endsNextDay": "Ends the next day",
+    "untilHint": "Empty = no end",
+    "repeatedNote": "Repeating shift. Changes apply to this day only.",
+    "site": "Site",
+    "worker": "Worker",
+    "noWorker": "No worker",
+    "workerOption": "{name} ({hours} h/wk)",
+    "date": "Date",
+    "start": "Start",
+    "end": "End",
+    "note": "Note (optional)",
+    "repeat": "Repeat every week",
+    "weekdays": "Days of the week",
+    "until": "Until",
+    "confirmCancel": "Confirm cancellation",
+    "cancelShift": "Cancel shift",
+    "absenceReason": "Reason for absence",
+    "markAbsent": "Mark absent",
+    "confirmEndRule": "Confirm end of repeat",
+    "endRule": "End repeat from this day",
+    "closeButton": "Close",
+    "saving": "Saving…",
+    "save": "Save",
+    "coverTitle": "Cover shift"
+  }
+}

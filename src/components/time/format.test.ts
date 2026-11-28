@@ -14,6 +14,12 @@ describe("time format", () => {
     expect(formatDiff(0)).toBe("0 h");
     expect(formatDiff(-0.01)).toBe("0 h");
   });
+  it("formats numbers and months for EN", () => {
+    expect(formatHours(12.5, "en")).toBe("12.5 h");
+    expect(formatDiff(-2, "en")).toBe("−2 h");
+    expect(formatDiff(1.5, "en")).toBe("+1.5 h");
+    expect(monthLabel("2026-11", "en")).toBe("November 2026");
+  });
   it("labels months in PT", () => {
     expect(monthLabel("2026-11")).toBe("novembro de 2026");
     expect(monthLabel("2027-03")).toBe("março de 2027");

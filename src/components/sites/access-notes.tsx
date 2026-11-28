@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 
 export function AccessNotes({ notes }: { notes: string | null }) {
+  const t = useTranslations("sites.accessNotes");
   const [shown, setShown] = useState(false);
 
-  if (!notes) return <span className="text-muted-foreground text-sm">Sem notas{/* i18n */}</span>;
+  if (!notes) return <span className="text-muted-foreground text-sm">{t("none")}</span>;
 
   return (
     <div className="flex items-start justify-between gap-2">
@@ -30,8 +32,7 @@ export function AccessNotes({ notes }: { notes: string | null }) {
         onClick={() => setShown((v) => !v)}
       >
         {shown ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
-        {shown ? "Ocultar" : "Mostrar"}
-        {/* i18n */}
+        {shown ? t("hide") : t("show")}
       </Button>
     </div>
   );

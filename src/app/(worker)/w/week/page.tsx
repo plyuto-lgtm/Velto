@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { CalendarPlus, MapPin } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { CopyLinkButton } from "@/components/worker/copy-link-button";
 import { Button } from "@/components/ui/button";
@@ -9,18 +10,19 @@ import { addDays, todayIn } from "@/lib/time";
 import { siteById, workerShifts } from "@/server/repo/worker-app";
 import { requireWorker } from "@/server/worker-session";
 
-const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]; // i18n
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]; // i18n
-
-function dayLabel(date: string, today: string): string {
-  if (date === today) return "Hoje"; // i18n
-  if (date === addDays(today, 1)) return "Amanhã"; // i18n
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return `${WEEKDAYS[wd]} ${d} ${MONTHS[m - 1]}`;
-}
-
 export default async function WeekPage() {
+  const t = await getTranslations("worker.week");
+  const format = await getFormatter();
+  const dayLabel = (date: string, today: string): string => {
+    if (date === today) return t("today");
+    if (date === addDays(today, 1)) return t("tomorrow");
+    return format.dateTime(new Date(`${date}T00:00:00Z`), {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
+  };
   const { workerId, companyId, worker } = await requireWorker();
   const now = Date.now();
   const today = todayIn();
@@ -42,9 +44,9 @@ export default async function WeekPage() {
 
   return (
     <main className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-md flex-col gap-6 p-4">
-      <h1 className="text-lg font-semibold">Próximos turnos</h1> {/* i18n */}
+      <h1 className="text-lg font-semibold">{t("title")}</h1>
       {days.size === 0 ? (
-        <p className="text-muted-foreground py-8 text-center">Sem turnos nas próximas 2 semanas</p> /* i18n */
+        <p className="text-muted-foreground py-8 text-center">{t("empty")}</p>
       ) : (
         [...days.entries()].map(([date, list]) => (
           <section key={date} className="flex flex-col gap-2">
@@ -67,7 +69,7 @@ export default async function WeekPage() {
                         href={`/w/absence?shift=${s.id}`}
                         className="text-primary focus-visible:ring-ring/50 -mb-2 flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px]"
                       >
-                        Não posso ir {/* i18n */}
+                        {t("cantGo")}
                       </Link>
                     ) : null}
                   </li>
@@ -81,7 +83,7 @@ export default async function WeekPage() {
         <Button asChild size="touch" variant="secondary" className="w-full">
           <Link href={urls.webcal}>
             <CalendarPlus aria-hidden className="size-6" />
-            Adicionar ao meu calendário {/* i18n */}
+            {t("addToCalendar")}
           </Link>
         </Button>
         <CopyLinkButton url={urls.https} />

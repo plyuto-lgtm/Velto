@@ -1,0 +1,82 @@
+{
+  "list": {
+    "title": "Locais",
+    "newSite": "Novo local",
+    "import": "Importar",
+    "emptyTitle": "Ainda não há locais",
+    "emptyDescription": "Cada local tem cliente, morada, horas de contrato e um código QR.",
+    "columns": {
+      "name": "Local",
+      "client": "Cliente",
+      "hours": "Horas/mês",
+      "tasks": "Tarefas"
+    },
+    "hoursValue": "{hours} h"
+  },
+  "detail": {
+    "poster": "Cartaz QR",
+    "edit": "Editar",
+    "client": "Cliente",
+    "address": "Morada",
+    "contractHours": "Horas de contrato/mês",
+    "accessNotes": "Notas de acesso"
+  },
+  "accessNotes": {
+    "none": "Sem notas",
+    "show": "Mostrar",
+    "hide": "Ocultar"
+  },
+  "archive": {
+    "moreActions": "Mais ações",
+    "action": "Arquivar local"
+  },
+  "poster": {
+    "title": "Cartaz QR",
+    "heading": "Entrada e saída",
+    "qrLabel": "QR",
+    "steps": {
+      "camera": "Abra a câmara",
+      "point": "Aponte ao código",
+      "tap": "Toque no link"
+    },
+    "print": "Imprimir",
+    "rotateError": "Erro. Tentar de novo",
+    "rotateConfirm": "Confirmar: os cartazes antigos deixam de funcionar",
+    "rotate": "Gerar novo código"
+  },
+  "checklist": {
+    "title": "Tarefas",
+    "empty": "Ainda não há tarefas. Adicione a primeira.",
+    "photo": "Foto",
+    "moveUp": "Mover para cima: {task}",
+    "moveDown": "Mover para baixo: {task}",
+    "remove": "Remover: {task}",
+    "zone": "Zona",
+    "task": "Tarefa",
+    "photoRequired": "Foto obrigatória",
+    "add": "Adicionar"
+  },
+  "form": {
+    "close": "Fechar",
+    "titleEdit": "Editar local",
+    "titleNew": "Novo local",
+    "descriptionEdit": "Atualize os dados deste local.",
+    "descriptionNew": "Indique o cliente, a morada e as horas de contrato.",
+    "saved": "Local guardado",
+    "client": "Cliente",
+    "selectClient": "Selecione um cliente",
+    "newClientOption": "+ Novo cliente",
+    "newClientName": "Nome do cliente",
+    "newClientNif": "NIF (opcional)",
+    "creatingClient": "A criar…",
+    "createClient": "Criar cliente",
+    "name": "Nome",
+    "address": "Morada",
+    "hoursMonth": "Horas de contrato por mês",
+    "accessNotes": "Notas de acesso",
+    "accessNotesHint": "Chave, código do alarme, contacto. Só visível para si.",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "A guardar…"
+  }
+}

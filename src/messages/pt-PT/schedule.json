@@ -1,0 +1,129 @@
+{
+  "page": {
+    "title": "Horário",
+    "import": "Importar horário",
+    "emptyTitle": "Ainda não pode planear turnos",
+    "emptyDescription": "Adicione pelo menos um local e um trabalhador para planear a semana.",
+    "sites": "Locais",
+    "workers": "Trabalhadores",
+    "uncoveredCount": "{count, plural, one {# turno por cobrir} other {# turnos por cobrir}}",
+    "absence": "Falta: {reason}"
+  },
+  "nav": {
+    "ariaLabel": "Navegação da semana",
+    "previous": "Semana anterior",
+    "next": "Semana seguinte",
+    "today": "Hoje",
+    "bySite": "Por local",
+    "byWorker": "Por trabalhador"
+  },
+  "grid": {
+    "tableLabel": "Horário semanal",
+    "colSite": "Local",
+    "colWorker": "Trabalhador",
+    "colHours": "Horas",
+    "noWorker": "Sem trabalhador",
+    "contractWeek": "{hours} h/semana",
+    "hoursMonth": "{hours} / {limit} h mês",
+    "hoursWeek": "{hours} / {limit} h",
+    "overContract": "Acima do contratado",
+    "addShift": "Adicionar turno, {row}, {day}",
+    "moveError": "Erro"
+  },
+  "chip": {
+    "repeated": "Repetido",
+    "warning": "Aviso",
+    "unpublished": "Não publicado",
+    "noWorker": "Sem trabalhador"
+  },
+  "toolbar": {
+    "unpublished": "{count, plural, one {# alteração por publicar} other {# alterações por publicar}}",
+    "publishedAt": "Publicado {time}",
+    "draft": "Rascunho",
+    "warnings": "{count, plural, one {# aviso} other {# avisos}}",
+    "copyWeek": "Copiar semana anterior",
+    "copied": "{count, plural, one {# turno copiado} other {# turnos copiados}}",
+    "copyFailed": "Não foi possível copiar a semana",
+    "cancel": "Cancelar",
+    "confirmPublish": "Confirmar: enviar a {recipients, plural, one {# trabalhador} other {# trabalhadores}}?",
+    "confirmPublishWarnings": "Confirmar: enviar a {recipients, plural, one {# trabalhador} other {# trabalhadores}} (com {warnings, plural, one {# aviso} other {# avisos}})?",
+    "publish": "Publicar semana",
+    "published": "Semana publicada",
+    "publishedNotified": "Semana publicada · {count, plural, one {# trabalhador avisado} other {# trabalhadores avisados}}",
+    "publishFailed": "Não foi possível publicar a semana"
+  },
+  "warning": {
+    "doubleBooking": "{worker} tem dois turnos ao mesmo tempo ({when})",
+    "workerOverHours": "{worker}: {planned} h planeadas, contrato {contract} h",
+    "siteOverHours": "{site}: {planned} h planeadas este mês, contrato {contract} h",
+    "uncovered": "Turno sem trabalhador: {site}, {when}",
+    "uncoveredNoWhen": "Turno sem trabalhador: {site}",
+    "fallbackWorker": "Trabalhador",
+    "fallbackSite": "Local"
+  },
+  "weekday": {
+    "short": {
+      "1": "Seg",
+      "2": "Ter",
+      "3": "Qua",
+      "4": "Qui",
+      "5": "Sex",
+      "6": "Sáb",
+      "7": "Dom"
+    },
+    "lower": {
+      "1": "seg",
+      "2": "ter",
+      "3": "qua",
+      "4": "qui",
+      "5": "sex",
+      "6": "sáb",
+      "7": "dom"
+    },
+    "name": {
+      "1": "Segunda-feira",
+      "2": "Terça-feira",
+      "3": "Quarta-feira",
+      "4": "Quinta-feira",
+      "5": "Sexta-feira",
+      "6": "Sábado",
+      "7": "Domingo"
+    }
+  },
+  "sheet": {
+    "close": "Fechar",
+    "editTitle": "Editar turno",
+    "newTitle": "Novo turno",
+    "editDescription": "Atualize os dados do turno.",
+    "newDescription": "Planeie um turno num local.",
+    "saved": "Turno guardado",
+    "created": "Turno criado",
+    "cancelled": "Turno cancelado",
+    "ruleEnded": "Repetição terminada",
+    "absenceRecorded": "Falta registada",
+    "endsNextDay": "Termina no dia seguinte",
+    "untilHint": "Vazio = sem fim",
+    "repeatedNote": "Turno repetido. As alterações aplicam-se só a este dia.",
+    "site": "Local",
+    "worker": "Trabalhador",
+    "noWorker": "Sem trabalhador",
+    "workerOption": "{name} ({hours} h/sem)",
+    "date": "Data",
+    "start": "Início",
+    "end": "Fim",
+    "note": "Nota (opcional)",
+    "repeat": "Repetir todas as semanas",
+    "weekdays": "Dias da semana",
+    "until": "Até",
+    "confirmCancel": "Confirmar cancelamento",
+    "cancelShift": "Cancelar turno",
+    "absenceReason": "Motivo da falta",
+    "markAbsent": "Marcar falta",
+    "confirmEndRule": "Confirmar fim da repetição",
+    "endRule": "Terminar repetição a partir deste dia",
+    "closeButton": "Fechar",
+    "saving": "A guardar…",
+    "save": "Guardar",
+    "coverTitle": "Cobrir turno"
+  }
+}

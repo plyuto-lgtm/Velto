@@ -1,0 +1,30 @@
+{
+  "absenceReason": {
+    "sick": "Doente",
+    "family": "Família",
+    "transport": "Transporte",
+    "other": "Outro"
+  },
+  "offerStatus": {
+    "pending": "Pendente",
+    "accepted": "Aceitou",
+    "declined": "Recusou",
+    "too_late": "Tarde demais"
+  },
+  "actor": {
+    "worker": "Pelo trabalhador",
+    "owner": "Pelo escritório"
+  },
+  "panel": {
+    "sendFailed": "Não foi possível enviar",
+    "sent": "Oferta enviada a {count, plural, one {# trabalhador} other {# trabalhadores}}",
+    "absence": "Falta:",
+    "nobodyFree": "Ninguém livre neste horário",
+    "suggested": "Trabalhadores sugeridos",
+    "unavailable": "Indisponível neste dia",
+    "overHours": "Acima das horas",
+    "acceptsUrgent": "Aceita urgentes",
+    "sendOffer": "Enviar oferta ({count})",
+    "offersSent": "Ofertas enviadas"
+  }
+}

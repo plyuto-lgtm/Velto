@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { absenceReasonLabel, labelOf, offerStatusLabel } from "@/components/cover/labels";
+import { isAbsenceReason, isOfferStatus } from "@/components/cover/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { coverInfoAction, sendOffersAction, type CoverInfo } from "@/server/actions/cover";
 
 const statusVariant: Record<string, "secondary" | "success" | "destructive" | "warning"> = {
@@ -19,6 +20,8 @@ const statusVariant: Record<string, "secondary" | "success" | "destructive" | "w
 };
 
 export function CoverPanel({ shiftId }: { shiftId: string }) {
+  const t = useTranslations("cover");
+  const errorMessage = useErrorMessage();
   const router = useRouter();
   const [info, setInfo] = useState<CoverInfo | null>(null);
   const [error, setError] = useState<string | undefined>();
@@ -73,11 +76,11 @@ export function CoverPanel({ shiftId }: { shiftId: string }) {
     startTransition(async () => {
       const res = await sendOffersAction(shiftId, picked);
       if (!res.ok) {
-        toast.error(errorMessage(res.error) ?? "Não foi possível enviar"); // i18n
+        toast.error(errorMessage(res.error) ?? t("panel.sendFailed"));
         return;
       }
       const n = res.sent ?? 0;
-      toast.success(`Oferta enviada a ${n} ${n === 1 ? "trabalhador" : "trabalhadores"}`); // i18n
+      toast.success(t("panel.sent", { count: n }));
       await load(false);
       router.refresh();
     });
@@ -107,17 +110,17 @@ export function CoverPanel({ shiftId }: { shiftId: string }) {
     <div className="grid gap-3 text-sm">
       {absence ? (
         <p>
-          <span className="font-medium">Falta:</span> {absence.workerName} ·{" "}
-          {labelOf(absenceReasonLabel, absence.reason)}
-          {absence.note ? <span className="text-muted-foreground"> · {absence.note}</span> : null} {/* i18n */}
+          <span className="font-medium">{t("panel.absence")}</span> {absence.workerName} ·{" "}
+          {isAbsenceReason(absence.reason) ? t(`absenceReason.${absence.reason}`) : absence.reason}
+          {absence.note ? <span className="text-muted-foreground"> · {absence.note}</span> : null}
         </p>
       ) : null}
 
       {suggestions.length === 0 ? (
-        <p className="text-muted-foreground">Ninguém livre neste horário {/* i18n */}</p>
+        <p className="text-muted-foreground">{t("panel.nobodyFree")}</p>
       ) : (
         <fieldset className="grid gap-1">
-          <legend className="sr-only">Trabalhadores sugeridos {/* i18n */}</legend>
+          <legend className="sr-only">{t("panel.suggested")}</legend>
           <ul className="divide-border divide-y rounded-md border">
             {suggestions.map((s) => {
               const id = `cover-${s.workerId}`;
@@ -138,9 +141,9 @@ export function CoverPanel({ shiftId }: { shiftId: string }) {
                       {s.weekHours}/{s.contractHoursWeek} h
                     </span>
                     <span className="text-muted-foreground flex flex-wrap justify-end gap-x-2 text-xs">
-                      {!s.availableThatDay ? <span>Indisponível neste dia</span> : null} {/* i18n */}
-                      {!s.underContract ? <span>Acima das horas</span> : null} {/* i18n */}
-                      {s.optIn ? <span>Aceita urgentes</span> : null} {/* i18n */}
+                      {!s.availableThatDay ? <span>{t("panel.unavailable")}</span> : null}
+                      {!s.underContract ? <span>{t("panel.overHours")}</span> : null}
+                      {s.optIn ? <span>{t("panel.acceptsUrgent")}</span> : null}
                     </span>
                   </label>
                 </li>
@@ -154,17 +157,19 @@ export function CoverPanel({ shiftId }: { shiftId: string }) {
             disabled={pending || picked.length === 0}
             onClick={send}
           >
-            Enviar oferta ({picked.length}) {/* i18n */}
+            {t("panel.sendOffer", { count: picked.length })}
           </Button>
         </fieldset>
       )}
 
       {offers.length > 0 ? (
-        <ul className="grid gap-1" aria-label="Ofertas enviadas" /* i18n */>
+        <ul className="grid gap-1" aria-label={t("panel.offersSent")}>
           {offers.map((o) => (
             <li key={o.workerId} className="flex items-center justify-between gap-2">
               <span className="truncate">{o.name}</span>
-              <Badge variant={statusVariant[o.status] ?? "secondary"}>{labelOf(offerStatusLabel, o.status)}</Badge>
+              <Badge variant={statusVariant[o.status] ?? "secondary"}>
+                {isOfferStatus(o.status) ? t(`offerStatus.${o.status}`) : o.status}
+              </Badge>
             </li>
           ))}
         </ul>

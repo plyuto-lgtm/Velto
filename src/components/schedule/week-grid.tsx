@@ -1,13 +1,13 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { ShiftChip } from "@/components/schedule/shift-chip";
 import { ShiftSheet } from "@/components/schedule/shift-sheet";
-import { WEEKDAY_SHORT } from "@/components/workers/weekdays";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { todayIn, weekdayOf, weekDates } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { moveShiftAction } from "@/server/actions/schedule";
@@ -18,13 +18,13 @@ import type { Shift } from "@/server/types";
 type Mode = "site" | "worker";
 
 type Row = {
-  /** siteId or workerId; null = "Sem trabalhador" row. */
+  /** siteId or workerId; null = "no worker" row. */
   id: string | null;
   name: string;
   secondary: string;
   hours: number | null;
   limit: number | null;
-  unit: string;
+  unit: "month" | "";
 };
 
 type SheetState =
@@ -32,11 +32,14 @@ type SheetState =
   | { kind: "edit"; shift: Shift }
   | { kind: "add"; defaults: { date: string; siteId?: string; workerId?: string | null } };
 
-const hoursFmt = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 });
-const fmtH = (n: number) => hoursFmt.format(n);
 const COLS = "grid-cols-[11rem_repeat(7,minmax(7rem,1fr))_7.5rem]";
 
 export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
+  const t = useTranslations("schedule");
+  const errorMessage = useErrorMessage();
+  const locale = useLocale();
+  const format = useFormatter();
+  const fmtH = (n: number) => format.number(n, { maximumFractionDigits: 1 });
   const [sheet, setSheet] = useState<SheetState>({ kind: "closed" });
   const [dragId, setDragId] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
   const dates = weekDates(view.weekStart);
   const today = todayIn();
   const warned = warnedShiftIds(view.warnings);
-  const collator = new Intl.Collator("pt-PT");
+  const collator = new Intl.Collator(locale);
 
   const rows: Row[] =
     mode === "site"
@@ -57,7 +60,7 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
             secondary: s.clientName,
             hours: view.siteHoursMonth[s.id] ?? 0,
             limit: s.contractHoursMonth,
-            unit: "mês", // i18n
+            unit: "month" as const,
           }))
       : [
           ...[...view.workers]
@@ -65,12 +68,12 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
             .map((w) => ({
               id: w.id as string | null,
               name: w.name,
-              secondary: `${fmtH(w.contractHoursWeek)} h/semana`, // i18n
+              secondary: t("grid.contractWeek", { hours: fmtH(w.contractHoursWeek) }),
               hours: view.workerHours[w.id] ?? 0,
               limit: w.contractHoursWeek,
-              unit: "",
+              unit: "" as const,
             })),
-          { id: null, name: "Sem trabalhador", secondary: "", hours: null, limit: null, unit: "" }, // i18n
+          { id: null, name: t("grid.noWorker"), secondary: "", hours: null, limit: null, unit: "" },
         ];
 
   const siteName = (id: string) => view.sites.find((s) => s.id === id)?.name ?? "";
@@ -83,23 +86,25 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
     const target = mode === "site" ? { date, siteId: row.id as string } : { date, workerId: row.id };
     startTransition(async () => {
       const res = await moveShiftAction(shiftId, target);
-      if (!res.ok) toast.error(errorMessage(res.error ?? Object.values(res.fieldErrors ?? {})[0]) ?? "Erro"); // i18n
+      if (!res.ok)
+        toast.error(errorMessage(res.error ?? Object.values(res.fieldErrors ?? {})[0]) ?? t("grid.moveError"));
     });
   }
 
-  const dayLabel = (date: string) => `${WEEKDAY_SHORT[weekdayOf(date)]} ${Number(date.slice(8))}`;
+  const weekdayShort = (date: string) => t(`weekday.short.${weekdayOf(date)}`);
+  const dayLabel = (date: string) => `${weekdayShort(date)} ${Number(date.slice(8))}`;
 
   return (
     <>
       <div className="border-border overflow-x-auto rounded-lg border">
-        <div role="table" aria-label="Horário semanal" /* i18n */ className="min-w-[960px] text-sm">
+        <div role="table" aria-label={t("grid.tableLabel")} className="min-w-[960px] text-sm">
           <div role="rowgroup">
             <div role="row" className={cn("bg-muted/50 border-border grid border-b", COLS)}>
               <div
                 role="columnheader"
                 className="bg-muted text-muted-foreground sticky left-0 z-[2] px-2 py-1.5 text-xs font-medium"
               >
-                {mode === "site" ? "Local" : "Trabalhador"} {/* i18n */}
+                {mode === "site" ? t("grid.colSite") : t("grid.colWorker")}
               </div>
               {dates.map((d) => (
                 <div
@@ -111,14 +116,14 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
                     d === today ? "bg-primary/10 text-primary" : "text-muted-foreground",
                   )}
                 >
-                  {WEEKDAY_SHORT[weekdayOf(d)]} <span className="tabular-nums">{Number(d.slice(8))}</span>
+                  {weekdayShort(d)} <span className="tabular-nums">{Number(d.slice(8))}</span>
                 </div>
               ))}
               <div
                 role="columnheader"
                 className="text-muted-foreground border-border border-l px-2 py-1.5 text-right text-xs font-medium"
               >
-                Horas {/* i18n */}
+                {t("grid.colHours")}
               </div>
             </div>
           </div>
@@ -171,7 +176,7 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
                       >
                         <button
                           type="button"
-                          aria-label={`Adicionar turno, ${row.name}, ${dayLabel(date)}`} // i18n
+                          aria-label={t("grid.addShift", { row: row.name, day: dayLabel(date) })}
                           onClick={() =>
                             setSheet({
                               kind: "add",
@@ -219,8 +224,11 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
                   >
                     {row.hours !== null && row.limit !== null ? (
                       <span>
-                        {fmtH(row.hours)} / {fmtH(row.limit)} h{row.unit ? ` ${row.unit}` : ""}
-                        {over ? <span className="sr-only"> Acima do contratado {/* i18n */}</span> : null}
+                        {t(row.unit === "month" ? "grid.hoursMonth" : "grid.hoursWeek", {
+                          hours: fmtH(row.hours),
+                          limit: fmtH(row.limit),
+                        })}
+                        {over ? <span className="sr-only"> {t("grid.overContract")}</span> : null}
                       </span>
                     ) : null}
                   </div>

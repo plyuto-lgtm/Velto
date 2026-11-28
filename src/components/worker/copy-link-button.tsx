@@ -1,8 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 export function CopyLinkButton({ url }: { url: string }) {
+  const t = useTranslations("worker.copyLink");
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -18,7 +20,7 @@ export function CopyLinkButton({ url }: { url: string }) {
         }
       }}
     >
-      {copied ? "Copiado" : "Copiar link"} {/* i18n */}
+      {copied ? t("copied") : t("copy")}
     </button>
   );
 }

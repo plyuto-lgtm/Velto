@@ -1,9 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { joinAction } from "@/server/actions/worker-app";
 import { initialActionState } from "@/server/actions/result";
 import type { WorkerLanguage } from "@/server/types";
@@ -13,14 +14,7 @@ const languages: { value: WorkerLanguage; label: string }[] = [
   { value: "en", label: "🇬🇧 English" },
 ];
 
-// i18n
-const bullets = [
-  "Registamos a hora de entrada e saída, o local e as fotos das tarefas.",
-  "Localização: só um ponto à entrada, e apenas se a empresa ativar.",
-  "Nunca somos localizados de forma contínua.",
-  "O seu telefone só é visível para a empresa.",
-  "Os registos de horas são guardados 5 anos, por lei. Pode pedir uma cópia.",
-];
+const bullets = ["bullet1", "bullet2", "bullet3", "bullet4", "bullet5"] as const;
 
 export function JoinForm({
   token,
@@ -33,15 +27,17 @@ export function JoinForm({
   defaultLanguage: WorkerLanguage;
   noticeVersion: string;
 }) {
+  const t = useTranslations("worker.join");
+  const errorMessage = useErrorMessage();
   const [state, action, pending] = useActionState(joinAction, initialActionState);
   const error = errorMessage(state.error);
 
   return (
     <form action={action} className="flex min-h-dvh flex-col gap-5 p-4">
       <input type="hidden" name="token" value={token} />
-      <h1 className="text-2xl font-semibold">Olá, {firstName}</h1> {/* i18n */}
+      <h1 className="text-2xl font-semibold">{t("greeting", { name: firstName })}</h1>
       <fieldset className="grid grid-cols-2 gap-3">
-        <legend className="sr-only">Idioma</legend> {/* i18n */}
+        <legend className="sr-only">{t("language")}</legend>
         {languages.map((l) => (
           <label key={l.value} className="relative">
             <input
@@ -59,18 +55,18 @@ export function JoinForm({
       </fieldset>
       <section className="border-border rounded-lg border p-4" aria-labelledby="notice-title">
         <h2 id="notice-title" className="text-base font-semibold">
-          Privacidade {/* i18n */}
+          {t("privacy")}
         </h2>
         <ul className="mt-2 list-disc space-y-2 pl-5 text-sm">
           {bullets.map((b) => (
-            <li key={b}>{b}</li>
+            <li key={b}>{t(b)}</li>
           ))}
         </ul>
-        <p className="text-muted-foreground mt-3 text-xs">Versão {noticeVersion}</p> {/* i18n */}
+        <p className="text-muted-foreground mt-3 text-xs">{t("version", { version: noticeVersion })}</p>
       </section>
       <label className="flex min-h-14 items-center gap-3 text-base font-medium">
         <input type="checkbox" name="accept" required className="accent-primary size-7 shrink-0" />
-        Li e aceito {/* i18n */}
+        {t("accept")}
       </label>
       {error ? (
         <p role="alert" className="text-destructive text-sm font-medium">
@@ -78,7 +74,7 @@ export function JoinForm({
         </p>
       ) : null}
       <Button type="submit" size="touch" className="mt-auto w-full" disabled={pending}>
-        Começar {/* i18n */}
+        {t("start")}
       </Button>
     </form>
   );

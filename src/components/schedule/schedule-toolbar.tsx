@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
 import { AlertTriangle, Check, Circle, Copy, Send } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,19 +16,11 @@ import {
 import { copyPreviousWeekAction, publishWeekAction } from "@/server/actions/schedule";
 import type { ScheduleView } from "@/server/schedule-view";
 
-import { warningText } from "./warning-text";
-
-function formatTime(iso: string): string {
-  return new Intl.DateTimeFormat("pt-PT", {
-    timeZone: "Europe/Lisbon",
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
-}
+import { warningText, type WarningT } from "./warning-text";
 
 export function ScheduleToolbar({ view }: { view: ScheduleView }) {
+  const t = useTranslations("schedule");
+  const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
@@ -38,20 +31,22 @@ export function ScheduleToolbar({ view }: { view: ScheduleView }) {
   const recipients = new Set<string>();
   for (const s of [...unpublished, ...view.cancelledUnpublished]) if (s.workerId) recipients.add(s.workerId);
 
+  // warningText is a plain function (unit-tested without next-intl), so it takes an untyped translate callback.
+  const tWarn: WarningT = (key, values) => t(key as never, values as never);
   const ctx = { workers: view.workers, sites: view.sites, shifts: view.shifts };
   const warningLines = [...view.warnings]
     .sort((a, b) => Number(b.kind === "uncovered") - Number(a.kind === "uncovered"))
-    .map((w) => warningText(w, ctx));
+    .map((w) => warningText(w, ctx, tWarn, (n) => format.number(n, { maximumFractionDigits: 1 })));
   const nWarnings = view.warnings.length;
 
   function copyWeek() {
     startTransition(async () => {
       const res = await copyPreviousWeekAction(view.weekStart);
       if (res.ok) {
-        toast.success(`${res.copied ?? 0} turnos copiados`); // i18n
+        toast.success(t("toolbar.copied", { count: res.copied ?? 0 }));
         router.refresh();
       } else {
-        toast.error("Não foi possível copiar a semana"); // i18n
+        toast.error(t("toolbar.copyFailed"));
       }
     });
   }
@@ -62,14 +57,10 @@ export function ScheduleToolbar({ view }: { view: ScheduleView }) {
       setConfirming(false);
       if (res.ok) {
         const n = res.messaged ?? 0;
-        toast.success(
-          n === 0
-            ? "Semana publicada"
-            : `Semana publicada · ${n} ${n === 1 ? "trabalhador avisado" : "trabalhadores avisados"}`,
-        ); // i18n
+        toast.success(n === 0 ? t("toolbar.published") : t("toolbar.publishedNotified", { count: n }));
         router.refresh();
       } else {
-        toast.error("Não foi possível publicar a semana"); // i18n
+        toast.error(t("toolbar.publishFailed"));
       }
     });
   }
@@ -80,15 +71,23 @@ export function ScheduleToolbar({ view }: { view: ScheduleView }) {
         {view.unpublishedCount > 0 ? (
           <span className="text-warning-foreground flex items-center gap-1.5 font-medium">
             <Circle aria-hidden className="fill-warning text-warning size-2" />
-            {view.unpublishedCount} alterações por publicar {/* i18n */}
+            {t("toolbar.unpublished", { count: view.unpublishedCount })}
           </span>
         ) : view.publishedAt ? (
           <span className="text-muted-foreground flex items-center gap-1.5">
             <Check aria-hidden className="size-4" />
-            Publicado {formatTime(view.publishedAt)} {/* i18n */}
+            {t("toolbar.publishedAt", {
+              time: format.dateTime(new Date(view.publishedAt), {
+                timeZone: "Europe/Lisbon",
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+            })}
           </span>
         ) : (
-          <span className="text-muted-foreground">Rascunho {/* i18n */}</span>
+          <span className="text-muted-foreground">{t("toolbar.draft")}</span>
         )}
 
         {nWarnings > 0 && (
@@ -96,7 +95,7 @@ export function ScheduleToolbar({ view }: { view: ScheduleView }) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm">
                 <AlertTriangle aria-hidden />
-                {nWarnings} avisos {/* i18n */}
+                {t("toolbar.warnings", { count: nWarnings })}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="max-w-sm">
@@ -113,23 +112,24 @@ export function ScheduleToolbar({ view }: { view: ScheduleView }) {
       <div className="ml-auto flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={copyWeek} disabled={pending}>
           <Copy aria-hidden />
-          Copiar semana anterior {/* i18n */}
+          {t("toolbar.copyWeek")}
         </Button>
         {confirming ? (
           <>
             <Button variant="ghost" size="sm" onClick={() => setConfirming(false)} disabled={pending}>
-              Cancelar {/* i18n */}
+              {t("toolbar.cancel")}
             </Button>
             <Button size="sm" onClick={publish} disabled={pending}>
               <Send aria-hidden />
-              Confirmar: enviar a {recipients.size} trabalhadores
-              {nWarnings > 0 ? ` (com ${nWarnings} avisos)` : ""}? {/* i18n */}
+              {nWarnings > 0
+                ? t("toolbar.confirmPublishWarnings", { recipients: recipients.size, warnings: nWarnings })
+                : t("toolbar.confirmPublish", { recipients: recipients.size })}
             </Button>
           </>
         ) : (
           <Button size="sm" onClick={() => setConfirming(true)} disabled={view.unpublishedCount === 0 || pending}>
             <Send aria-hidden />
-            Publicar semana {/* i18n */}
+            {t("toolbar.publish")}
           </Button>
         )}
       </div>

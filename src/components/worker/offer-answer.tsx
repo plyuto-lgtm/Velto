@@ -1,23 +1,25 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { CheckCircle2, Clock, Heart } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { answerOfferAction } from "@/server/actions/worker-app";
 
 export type OfferResult = "accepted" | "declined" | "too_late";
 
 export function OfferResultView({ status }: { status: OfferResult }) {
+  const t = useTranslations("worker.offer");
   if (status === "accepted") {
     return (
       <div className="flex flex-col items-center gap-6 text-center">
         <CheckCircle2 aria-hidden className="text-primary size-20" />
-        <p className="text-xl font-semibold">O turno é seu</p> {/* i18n */}
+        <p className="text-xl font-semibold">{t("accepted")}</p>
         <Button asChild size="touch" className="w-full">
-          <Link href="/w">Ver o meu dia {/* i18n */}</Link>
+          <Link href="/w">{t("viewDay")}</Link>
         </Button>
       </div>
     );
@@ -28,14 +30,14 @@ export function OfferResultView({ status }: { status: OfferResult }) {
       <span className="bg-muted text-muted-foreground flex size-20 items-center justify-center rounded-full">
         <Icon aria-hidden className="size-10" />
       </span>
-      <p className="text-xl font-semibold">
-        {status === "declined" ? "Obrigado pela resposta" : "Este turno já foi coberto. Obrigado!"} {/* i18n */}
-      </p>
+      <p className="text-xl font-semibold">{status === "declined" ? t("declined") : t("covered")}</p>
     </div>
   );
 }
 
 export function OfferAnswer({ token }: { token: string }) {
+  const t = useTranslations("worker.offer");
+  const errorMessage = useErrorMessage();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<OfferResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,10 +65,10 @@ export function OfferAnswer({ token }: { token: string }) {
         </p>
       ) : null}
       <Button size="touch" className="w-full" disabled={pending} onClick={() => answer(true)}>
-        Sim, aceito {/* i18n */}
+        {t("accept")}
       </Button>
       <Button size="touch" variant="outline" className="w-full" disabled={pending} onClick={() => answer(false)}>
-        Não posso {/* i18n */}
+        {t("decline")}
       </Button>
     </div>
   );

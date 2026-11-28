@@ -1,0 +1,17 @@
+{
+  "title": "Issues",
+  "statusNav": "Status",
+  "open": "Open",
+  "resolved": "Resolved",
+  "emptyOpen": {
+    "title": "No open issues",
+    "description": "Problems reported by workers, with photos, appear here."
+  },
+  "emptyResolved": "No resolved issues",
+  "openPhoto": "Open photo",
+  "photoAlt": "Issue photo",
+  "siteRemoved": "Site removed",
+  "workerRemoved": "Worker removed",
+  "resolve": "Resolve",
+  "reopen": "Reopen"
+}

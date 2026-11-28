@@ -1,18 +1,13 @@
 import { LinkIcon, MapPin } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { OfferAnswer, OfferResultView, type OfferResult } from "@/components/worker/offer-answer";
 import { peekOffer } from "@/server/repo/cover";
 
-const WEEKDAYS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"]; // i18n
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]; // i18n
-
-function dayLabel(date: string) {
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d} ${MONTHS[m - 1]}`;
-}
-
 export default async function OfferPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  const t = await getTranslations("worker.offer");
+  const format = await getFormatter();
   const found = await peekOffer(token);
 
   if (!found) {
@@ -21,7 +16,7 @@ export default async function OfferPage({ params }: { params: Promise<{ token: s
         <span className="bg-muted text-muted-foreground flex size-24 items-center justify-center rounded-full">
           <LinkIcon className="size-12" aria-hidden="true" />
         </span>
-        <h1 className="text-xl font-semibold">Este link já não é válido</h1> {/* i18n */}
+        <h1 className="text-xl font-semibold">{t("invalid")}</h1>
       </main>
     );
   }
@@ -34,7 +29,14 @@ export default async function OfferPage({ params }: { params: Promise<{ token: s
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 p-4">
       <section className="flex flex-col gap-2">
-        <p className="text-muted-foreground text-base font-medium first-letter:uppercase">{dayLabel(shift.date)}</p>
+        <p className="text-muted-foreground text-base font-medium first-letter:uppercase">
+          {format.dateTime(new Date(`${shift.date}T00:00:00Z`), {
+            weekday: "long",
+            day: "numeric",
+            month: "short",
+            timeZone: "UTC",
+          })}
+        </p>
         <p className="text-5xl font-semibold tabular-nums">
           {shift.start}–{shift.end}
         </p>

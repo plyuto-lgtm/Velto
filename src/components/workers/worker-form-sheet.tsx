@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { describedBy, FormField } from "@/components/form-field";
@@ -9,29 +10,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { createWorkerAction, updateWorkerAction } from "@/server/actions/workers";
 import { initialActionState, type ActionState } from "@/server/actions/result";
 import type { Worker } from "@/server/types";
 
-import { WEEKDAY_NAMES, WEEKDAY_SHORT, WEEKDAYS } from "./weekdays";
+import { weekdayKey, WEEKDAYS } from "./weekdays";
 
 type Props = { worker?: Worker; trigger: React.ReactNode };
 
 export function WorkerFormSheet({ worker, trigger }: Props) {
+  const t = useTranslations("workers.form");
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent className="sm:max-w-md" closeLabel="Fechar" /* i18n */>
+      <SheetContent className="sm:max-w-md" closeLabel={t("close")}>
         <SheetHeader>
-          <SheetTitle>{worker ? "Editar trabalhador" : "Novo trabalhador"}</SheetTitle> {/* i18n */}
-          <SheetDescription>
-            {worker
-              ? "Atualize os dados do trabalhador."
-              : "Depois de guardar, envie o convite na página do trabalhador."}{" "}
-            {/* i18n */}
-          </SheetDescription>
+          <SheetTitle>{worker ? t("titleEdit") : t("titleNew")}</SheetTitle>
+          <SheetDescription>{worker ? t("descriptionEdit") : t("descriptionNew")}</SheetDescription>
         </SheetHeader>
         <WorkerForm worker={worker} onDone={() => setOpen(false)} />
       </SheetContent>
@@ -40,6 +37,11 @@ export function WorkerFormSheet({ worker, trigger }: Props) {
 }
 
 function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void }) {
+  const t = useTranslations("workers.form");
+  const tWeekdays = useTranslations("workers.weekdays");
+  const tLang = useTranslations("workers.language");
+  const tChannel = useTranslations("messages.channel");
+  const errorMessage = useErrorMessage();
   const router = useRouter();
   const action = worker ? updateWorkerAction.bind(null, worker.id) : createWorkerAction;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, initialActionState);
@@ -48,15 +50,15 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
   useEffect(() => {
     if (!state.ok || handled.current === state) return;
     handled.current = state;
-    toast.success("Trabalhador guardado"); // i18n
+    toast.success(t("saved"));
     onDone();
     if (!worker && state.id) router.push(`/app/workers/${state.id}`);
-  }, [state, worker, router, onDone]);
+  }, [state, worker, router, onDone, t]);
 
   const fe = state.fieldErrors ?? {};
   const err = (k: string) => errorMessage(fe[k]);
-  const phoneHint = "Recebe mensagens por WhatsApp ou SMS"; // i18n
-  const optInHint = "Pode receber estas ofertas fora do horário de silêncio"; // i18n
+  const phoneHint = t("phoneHint");
+  const optInHint = t("optInHint");
   const nameError = err("name");
   const phoneError = err("phone");
   const hoursError = err("contractHoursWeek");
@@ -69,7 +71,7 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
           {errorMessage(state.error)}
         </p>
       ) : null}
-      <FormField id="worker-name" label="Nome" /* i18n */ error={nameError}>
+      <FormField id="worker-name" label={t("name")} error={nameError}>
         <Input
           id="worker-name"
           name="name"
@@ -80,7 +82,7 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
           aria-describedby={describedBy("worker-name", { error: nameError })}
         />
       </FormField>
-      <FormField id="worker-phone" label="Telefone" /* i18n */ hint={phoneHint} error={phoneError}>
+      <FormField id="worker-phone" label={t("phone")} hint={phoneHint} error={phoneError}>
         <Input
           id="worker-phone"
           name="phone"
@@ -92,19 +94,19 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
           aria-describedby={describedBy("worker-phone", { hint: phoneHint, error: phoneError })}
         />
       </FormField>
-      <FormField id="worker-channel" label="Canal" /* i18n */ error={err("channel")}>
+      <FormField id="worker-channel" label={t("channel")} error={err("channel")}>
         <NativeSelect id="worker-channel" name="channel" defaultValue={worker?.channel ?? "whatsapp"}>
-          <option value="whatsapp">WhatsApp</option>
-          <option value="sms">SMS</option>
+          <option value="whatsapp">{tChannel("whatsapp")}</option>
+          <option value="sms">{tChannel("sms")}</option>
         </NativeSelect>
       </FormField>
-      <FormField id="worker-language" label="Língua" /* i18n */ error={err("language")}>
+      <FormField id="worker-language" label={t("language")} error={err("language")}>
         <NativeSelect id="worker-language" name="language" defaultValue={worker?.language ?? "pt-PT"}>
-          <option value="pt-PT">Português</option>
-          <option value="en">English</option>
+          <option value="pt-PT">{tLang("ptPT")}</option>
+          <option value="en">{tLang("en")}</option>
         </NativeSelect>
       </FormField>
-      <FormField id="worker-hours" label="Horas de contrato por semana" /* i18n */ error={hoursError}>
+      <FormField id="worker-hours" label={t("hoursWeek")} error={hoursError}>
         <Input
           id="worker-hours"
           name="contractHoursWeek"
@@ -130,7 +132,7 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
         />
         <div className="grid gap-1">
           <label htmlFor="worker-opt-in" className="text-sm leading-none font-medium">
-            Aceita ofertas urgentes de substituição {/* i18n */}
+            {t("optIn")}
           </label>
           <p id="worker-opt-in-hint" className="text-muted-foreground text-sm">
             {optInHint}
@@ -142,7 +144,7 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
         aria-invalid={!!availError}
         aria-describedby={describedBy("worker-days", { error: availError })}
       >
-        <legend className="mb-1.5 text-sm leading-none font-medium">Dias disponíveis {/* i18n */}</legend>
+        <legend className="mb-1.5 text-sm leading-none font-medium">{t("days")}</legend>
         <div className="flex flex-wrap gap-1.5">
           {WEEKDAYS.map((d) => (
             <div key={d}>
@@ -156,10 +158,10 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
               />
               <label
                 htmlFor={`worker-day-${d}`}
-                title={WEEKDAY_NAMES[d]}
+                title={tWeekdays(`long.${weekdayKey(d)}`)}
                 className="border-input text-muted-foreground hover:bg-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-ring/50 inline-flex h-9 min-w-11 cursor-pointer items-center justify-center rounded-md border px-2 text-sm font-medium select-none peer-focus-visible:ring-[3px]"
               >
-                {WEEKDAY_SHORT[d]}
+                {tWeekdays(`short.${weekdayKey(d)}`)}
               </label>
             </div>
           ))}
@@ -172,10 +174,10 @@ function WorkerForm({ worker, onDone }: { worker?: Worker; onDone: () => void })
       </fieldset>
       <div className="mt-auto flex justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onDone}>
-          Cancelar {/* i18n */}
+          {t("cancel")}
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending ? "A guardar…" : "Guardar"} {/* i18n */}
+          {pending ? t("saving") : t("save")}
         </Button>
       </div>
     </form>

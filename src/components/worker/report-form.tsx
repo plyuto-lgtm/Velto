@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Camera, CheckCircle2 } from "lucide-react";
@@ -8,12 +9,14 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { downscaleToJpeg } from "@/lib/downscale-image";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { reportIssueAction } from "@/server/actions/worker-app";
 
 type Props = { sites: { id: string; name: string }[]; siteId: string | null; shiftId: string | null };
 
 export function ReportForm({ sites, siteId, shiftId }: Props) {
+  const t = useTranslations("worker.report");
+  const errorMessage = useErrorMessage();
   const [pending, startTransition] = useTransition();
   const [site, setSite] = useState(siteId ?? sites[0]?.id ?? "");
   const [text, setText] = useState("");
@@ -52,9 +55,9 @@ export function ReportForm({ sites, siteId, shiftId }: Props) {
     return (
       <main className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-md flex-col items-center justify-center gap-6 p-4 text-center">
         <CheckCircle2 aria-hidden className="text-primary size-20" />
-        <p className="text-xl font-semibold">Enviado ao responsável</p> {/* i18n */}
+        <p className="text-xl font-semibold">{t("sent")}</p>
         <Button asChild size="touch" className="w-full">
-          <Link href="/w">Voltar {/* i18n */}</Link>
+          <Link href="/w">{t("back")}</Link>
         </Button>
       </main>
     );
@@ -66,7 +69,7 @@ export function ReportForm({ sites, siteId, shiftId }: Props) {
         {!siteId && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="site" className="text-sm font-medium">
-              Local {/* i18n */}
+              {t("site")}
             </label>
             <NativeSelect
               id="site"
@@ -86,7 +89,7 @@ export function ReportForm({ sites, siteId, shiftId }: Props) {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="text" className="text-lg font-semibold">
-            O que aconteceu? {/* i18n */}
+            {t("whatHappened")}
           </label>
           <Textarea
             id="text"
@@ -109,11 +112,11 @@ export function ReportForm({ sites, siteId, shiftId }: Props) {
           />
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Foto escolhida" className="size-20 rounded-md object-cover" /> /* i18n */
+            <img src={preview} alt={t("photoChosen")} className="size-20 rounded-md object-cover" />
           ) : (
             <>
               <Camera aria-hidden className="size-8" />
-              <span className="sr-only">Adicionar foto</span> {/* i18n */}
+              <span className="sr-only">{t("addPhoto")}</span>
             </>
           )}
         </label>
@@ -130,7 +133,7 @@ export function ReportForm({ sites, siteId, shiftId }: Props) {
           className="mt-auto w-full"
           disabled={pending || !site || text.trim().length < 2}
         >
-          Enviar {/* i18n */}
+          {t("send")}
         </Button>
       </form>
     </main>

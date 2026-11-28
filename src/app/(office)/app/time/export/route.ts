@@ -1,4 +1,5 @@
-import { FLAG_LABEL } from "@/components/time/format";
+import { getTranslations } from "next-intl/server";
+
 import { toCsv } from "@/lib/csv";
 import { monthSummary, timeRecords, monthRange } from "@/server/repo/time-records";
 import { store } from "@/server/mock-store";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: Request) {
   const { companyId } = await requireOwner();
+  const t = await getTranslations("time");
   const url = new URL(request.url);
   const month = url.searchParams.get("month") ?? "";
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return new Response("Bad month", { status: 400 });
@@ -32,10 +34,21 @@ export async function GET(request: Request) {
       time(r.out),
       r.roundedHours,
       r.plannedHours ?? "",
-      r.flags.map((f) => FLAG_LABEL[f]).join(", "),
+      r.flags.map((f) => t(`flags.${f}`)).join(", "),
     ]);
-    // i18n: column headers
-    csv = toCsv(["Trabalhador", "Data", "Local", "Entrada", "Saída", "Horas", "Horas previstas", "Notas"], rows);
+    csv = toCsv(
+      [
+        t("export.detailHeaders.worker"),
+        t("export.detailHeaders.date"),
+        t("export.detailHeaders.site"),
+        t("export.detailHeaders.in"),
+        t("export.detailHeaders.out"),
+        t("export.detailHeaders.hours"),
+        t("export.detailHeaders.planned"),
+        t("export.detailHeaders.notes"),
+      ],
+      rows,
+    );
   } else {
     const rows = (await monthSummary(companyId, month)).map((r) => [
       r.name,
@@ -44,10 +57,18 @@ export async function GET(request: Request) {
       r.absences,
       r.toReview,
     ]);
-    // i18n: column headers
-    csv = toCsv(["Trabalhador", "Horas previstas", "Horas trabalhadas", "Faltas", "Por rever"], rows);
+    csv = toCsv(
+      [
+        t("export.summaryHeaders.worker"),
+        t("export.summaryHeaders.planned"),
+        t("export.summaryHeaders.worked"),
+        t("export.summaryHeaders.absences"),
+        t("export.summaryHeaders.toReview"),
+      ],
+      rows,
+    );
   }
-  const file = `velto-horas-${month}${detail ? "-detalhe" : ""}.csv`;
+  const file = detail ? t("export.fileDetail", { month }) : t("export.fileSummary", { month });
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

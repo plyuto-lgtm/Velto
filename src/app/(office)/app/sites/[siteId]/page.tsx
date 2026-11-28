@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { QrCode } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { AccessNotes } from "@/components/sites/access-notes";
@@ -14,6 +15,7 @@ import { requireOwner } from "@/server/session";
 
 export default async function SitePage({ params }: { params: Promise<{ siteId: string }> }) {
   const { siteId } = await params;
+  const t = await getTranslations("sites.detail");
   const { companyId } = await requireOwner();
   const site = await getSite(companyId, siteId);
   if (!site) notFound();
@@ -29,14 +31,10 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
             <Button asChild variant="outline">
               <Link href={`/app/sites/${site.id}/poster`}>
                 <QrCode aria-hidden />
-                Cartaz QR{/* i18n */}
+                {t("poster")}
               </Link>
             </Button>
-            <SiteFormSheet
-              clients={clients}
-              site={site}
-              trigger={<Button variant="outline">Editar{/* i18n */}</Button>}
-            />
+            <SiteFormSheet clients={clients} site={site} trigger={<Button variant="outline">{t("edit")}</Button>} />
             <ArchiveSiteButton siteId={site.id} />
           </>
         }
@@ -45,19 +43,19 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
         <Card className="gap-3 p-4 lg:col-span-1">
           <dl className="grid gap-3 text-sm">
             <div>
-              <dt className="text-muted-foreground text-xs">Cliente{/* i18n */}</dt>
+              <dt className="text-muted-foreground text-xs">{t("client")}</dt>
               <dd>{site.clientName}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground text-xs">Morada{/* i18n */}</dt>
+              <dt className="text-muted-foreground text-xs">{t("address")}</dt>
               <dd>{site.address}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground text-xs">Horas de contrato/mês{/* i18n */}</dt>
+              <dt className="text-muted-foreground text-xs">{t("contractHours")}</dt>
               <dd className="tabular-nums">{site.contractHoursMonth} h</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground text-xs">Notas de acesso{/* i18n */}</dt>
+              <dt className="text-muted-foreground text-xs">{t("accessNotes")}</dt>
               <dd>
                 <AccessNotes notes={site.accessNotes} />
               </dd>

@@ -1,4 +1,5 @@
 import type { ScheduleWarning } from "@/lib/schedule-warnings";
+import { weekdayOf } from "@/lib/time";
 
 type Ctx = {
   workers: { id: string; name: string }[];
@@ -6,39 +7,41 @@ type Ctx = {
   shifts: { id: string; date: string; start: string; end: string; siteId: string }[];
 };
 
-// i18n: PT-PT placeholder copy
-const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+/** Translate callback for namespace `schedule` (message keys relative to the root). */
+export type WarningT = (key: string, values?: Record<string, string | number>) => string;
 
-function weekday(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return WEEKDAYS[new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay()]!;
-}
+/** Number with at most one decimal, in the active locale. */
+export type FormatHours = (n: number) => string;
 
-export function formatHours(n: number): string {
-  const r = Math.round(n * 10) / 10;
-  return String(r).replace(".", ",");
-}
-
-/** PT-PT one-line description of a schedule warning. */
-export function warningText(w: ScheduleWarning, ctx: Ctx): string {
-  const worker = (id: string) => ctx.workers.find((x) => x.id === id)?.name ?? "Trabalhador";
-  const site = (id: string) => ctx.sites.find((x) => x.id === id)?.name ?? "Local";
+/** One-line description of a schedule warning, in the language `t` translates to. */
+export function warningText(w: ScheduleWarning, ctx: Ctx, t: WarningT, formatHours: FormatHours): string {
+  const worker = (id: string) => ctx.workers.find((x) => x.id === id)?.name ?? t("warning.fallbackWorker");
+  const site = (id: string) => ctx.sites.find((x) => x.id === id)?.name ?? t("warning.fallbackSite");
   const when = (id: string) => {
     const s = ctx.shifts.find((x) => x.id === id);
-    return s ? `${weekday(s.date)} ${s.start}` : "";
+    return s ? `${t(`weekday.lower.${weekdayOf(s.date)}`)} ${s.start}` : "";
   };
 
   switch (w.kind) {
-    case "double_booking": // i18n
-      return `${worker(w.workerId)} tem dois turnos ao mesmo tempo (${when(w.shiftIds[0])})`;
-    case "worker_over_hours": // i18n
-      return `${worker(w.workerId)}: ${formatHours(w.planned)} h planeadas, contrato ${formatHours(w.contract)} h`;
-    case "site_over_hours": // i18n
-      return `${site(w.siteId)}: ${formatHours(w.planned)} h planeadas este mês, contrato ${formatHours(w.contract)} h`;
+    case "double_booking":
+      return t("warning.doubleBooking", { worker: worker(w.workerId), when: when(w.shiftIds[0]) });
+    case "worker_over_hours":
+      return t("warning.workerOverHours", {
+        worker: worker(w.workerId),
+        planned: formatHours(w.planned),
+        contract: formatHours(w.contract),
+      });
+    case "site_over_hours":
+      return t("warning.siteOverHours", {
+        site: site(w.siteId),
+        planned: formatHours(w.planned),
+        contract: formatHours(w.contract),
+      });
     case "uncovered": {
-      // i18n
       const s = ctx.shifts.find((x) => x.id === w.shiftId);
-      return `Turno sem trabalhador: ${s ? site(s.siteId) : "Local"}, ${when(w.shiftId)}`.replace(/, $/, "");
+      const name = s ? site(s.siteId) : t("warning.fallbackSite");
+      const at = when(w.shiftId);
+      return at ? t("warning.uncovered", { site: name, when: at }) : t("warning.uncoveredNoWhen", { site: name });
     }
   }
 }

@@ -1,0 +1,82 @@
+{
+  "list": {
+    "title": "Sites",
+    "newSite": "New site",
+    "import": "Import",
+    "emptyTitle": "No sites yet",
+    "emptyDescription": "Each site has a client, an address, contract hours and a QR code.",
+    "columns": {
+      "name": "Site",
+      "client": "Client",
+      "hours": "Hours/month",
+      "tasks": "Tasks"
+    },
+    "hoursValue": "{hours} h"
+  },
+  "detail": {
+    "poster": "QR poster",
+    "edit": "Edit",
+    "client": "Client",
+    "address": "Address",
+    "contractHours": "Contract hours/month",
+    "accessNotes": "Access notes"
+  },
+  "accessNotes": {
+    "none": "No notes",
+    "show": "Show",
+    "hide": "Hide"
+  },
+  "archive": {
+    "moreActions": "More actions",
+    "action": "Archive site"
+  },
+  "poster": {
+    "title": "QR poster",
+    "heading": "Check-in and check-out",
+    "qrLabel": "QR code",
+    "steps": {
+      "camera": "Open your camera",
+      "point": "Point at the code",
+      "tap": "Tap the link"
+    },
+    "print": "Print",
+    "rotateError": "Error. Try again",
+    "rotateConfirm": "Confirm: old posters will stop working",
+    "rotate": "Generate new code"
+  },
+  "checklist": {
+    "title": "Tasks",
+    "empty": "No tasks yet. Add the first one.",
+    "photo": "Photo",
+    "moveUp": "Move up: {task}",
+    "moveDown": "Move down: {task}",
+    "remove": "Remove: {task}",
+    "zone": "Zone",
+    "task": "Task",
+    "photoRequired": "Photo required",
+    "add": "Add"
+  },
+  "form": {
+    "close": "Close",
+    "titleEdit": "Edit site",
+    "titleNew": "New site",
+    "descriptionEdit": "Update this site's details.",
+    "descriptionNew": "Enter the client, address and contract hours.",
+    "saved": "Site saved",
+    "client": "Client",
+    "selectClient": "Select a client",
+    "newClientOption": "+ New client",
+    "newClientName": "Client name",
+    "newClientNif": "Tax ID (NIF, optional)",
+    "creatingClient": "Creating…",
+    "createClient": "Create client",
+    "name": "Name",
+    "address": "Address",
+    "hoursMonth": "Contract hours per month",
+    "accessNotes": "Access notes",
+    "accessNotesHint": "Key, alarm code, contact. Only visible to you.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…"
+  }
+}

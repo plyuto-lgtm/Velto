@@ -2,18 +2,21 @@
 
 import { useActionState, useEffect, useRef, useTransition } from "react";
 import { Camera, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { FormField, describedBy } from "@/components/form-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { addChecklistItemAction, moveChecklistItemAction, removeChecklistItemAction } from "@/server/actions/sites";
 import { initialActionState } from "@/server/actions/result";
 import type { ChecklistItem } from "@/server/types";
 
 export function ChecklistEditor({ siteId, items }: { siteId: string; items: ChecklistItem[] }) {
+  const t = useTranslations("sites.checklist");
+  const errorMessage = useErrorMessage();
   const [pending, startTransition] = useTransition();
   const [state, formAction, adding] = useActionState(addChecklistItemAction.bind(null, siteId), initialActionState);
   const formRef = useRef<HTMLFormElement>(null);
@@ -31,12 +34,12 @@ export function ChecklistEditor({ siteId, items }: { siteId: string; items: Chec
   return (
     <Card className="gap-3 p-4">
       <CardTitle className="flex items-baseline gap-2">
-        <h2>Tarefas{/* i18n */}</h2>
+        <h2>{t("title")}</h2>
         <span className="text-muted-foreground text-sm font-normal">{items.length}</span>
       </CardTitle>
 
       {items.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Ainda não há tarefas. Adicione a primeira.{/* i18n */}</p>
+        <p className="text-muted-foreground text-sm">{t("empty")}</p>
       ) : (
         <ul className="divide-border divide-y" aria-busy={pending}>
           {items.map((item, i) => (
@@ -48,7 +51,7 @@ export function ChecklistEditor({ siteId, items }: { siteId: string; items: Chec
               {item.photoRequired ? (
                 <Badge variant="secondary">
                   <Camera aria-hidden />
-                  Foto{/* i18n */}
+                  {t("photo")}
                 </Badge>
               ) : null}
               <div className="flex shrink-0 items-center">
@@ -57,7 +60,7 @@ export function ChecklistEditor({ siteId, items }: { siteId: string; items: Chec
                   variant="ghost"
                   size="icon"
                   className="size-8"
-                  aria-label={`Mover para cima: ${item.task}`} // i18n
+                  aria-label={t("moveUp", { task: item.task })}
                   disabled={pending || i === 0}
                   onClick={() => move(item.id, -1)}
                 >
@@ -68,7 +71,7 @@ export function ChecklistEditor({ siteId, items }: { siteId: string; items: Chec
                   variant="ghost"
                   size="icon"
                   className="size-8"
-                  aria-label={`Mover para baixo: ${item.task}`} // i18n
+                  aria-label={t("moveDown", { task: item.task })}
                   disabled={pending || i === items.length - 1}
                   onClick={() => move(item.id, 1)}
                 >
@@ -79,7 +82,7 @@ export function ChecklistEditor({ siteId, items }: { siteId: string; items: Chec
                   variant="ghost"
                   size="icon"
                   className="text-destructive size-8"
-                  aria-label={`Remover: ${item.task}`} // i18n
+                  aria-label={t("remove", { task: item.task })}
                   disabled={pending}
                   onClick={() => remove(item.id)}
                 >
@@ -93,7 +96,7 @@ export function ChecklistEditor({ siteId, items }: { siteId: string; items: Chec
 
       <form ref={formRef} action={formAction} className="border-border grid gap-3 border-t pt-3">
         <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
-          <FormField id="checklist-zone" label="Zona" /* i18n */ error={zoneError}>
+          <FormField id="checklist-zone" label={t("zone")} error={zoneError}>
             <Input
               id="checklist-zone"
               name="zone"
@@ -102,7 +105,7 @@ export function ChecklistEditor({ siteId, items }: { siteId: string; items: Chec
               aria-describedby={describedBy("checklist-zone", { error: zoneError })}
             />
           </FormField>
-          <FormField id="checklist-task" label="Tarefa" /* i18n */ error={taskError}>
+          <FormField id="checklist-task" label={t("task")} error={taskError}>
             <Input
               id="checklist-task"
               name="task"
@@ -120,10 +123,10 @@ export function ChecklistEditor({ siteId, items }: { siteId: string; items: Chec
         <div className="flex items-center justify-between gap-3">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="photoRequired" className="accent-primary size-4" />
-            Foto obrigatória{/* i18n */}
+            {t("photoRequired")}
           </label>
           <Button type="submit" size="sm" disabled={adding}>
-            Adicionar{/* i18n */}
+            {t("add")}
           </Button>
         </div>
       </form>

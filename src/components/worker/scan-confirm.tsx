@@ -2,25 +2,30 @@
 
 import { CheckCircle2, LogIn, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { DEFAULT_TZ } from "@/lib/time";
 import { scanAction } from "@/server/actions/worker-app";
-
-const fmt = new Intl.DateTimeFormat("pt-PT", {
-  timeZone: DEFAULT_TZ,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-const clock = (d: Date) => fmt.format(d);
 
 type Props = { token: string; siteName: string; mode: "in" | "out" };
 
 export function ScanConfirm({ token, siteName, mode }: Props) {
   const router = useRouter();
+  const t = useTranslations("worker.scan");
+  const errorMessage = useErrorMessage();
+  const locale = useLocale();
+  const clock = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(locale, {
+      timeZone: DEFAULT_TZ,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    return (d: Date) => fmt.format(d);
+  }, [locale]);
   const [now, setNow] = useState(() => new Date());
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
@@ -61,10 +66,10 @@ export function ScanConfirm({ token, siteName, mode }: Props) {
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-8 p-6 text-center">
         <CheckCircle2 className="text-success size-32" aria-hidden />
         <p role="status" className="text-3xl font-semibold">
-          {/* i18n */ done.type === "in" ? "Entrada registada" : "Saída registada"} {done.time}
+          {done.type === "in" ? t("checkedIn", { time: done.time }) : t("checkedOut", { time: done.time })}
         </p>
         <Button size="touch" className="w-full" onClick={() => router.push("/w")}>
-          Voltar {/* i18n */}
+          {t("back")}
         </Button>
       </main>
     );
@@ -95,7 +100,7 @@ export function ScanConfirm({ token, siteName, mode }: Props) {
           variant={isIn ? "default" : "secondary"}
         >
           <Icon aria-hidden />
-          {isIn ? "Entrada" : "Saída"} {/* i18n */}
+          {isIn ? t("checkIn") : t("checkOut")}
         </Button>
       </div>
     </main>

@@ -1,12 +1,14 @@
 import { Clock } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { siteById, workedHours } from "@/server/repo/worker-app";
 import { requireWorker } from "@/server/worker-session";
 import { DEFAULT_TZ, todayIn, utcToZoned } from "@/lib/time";
 
-const nf = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
 export default async function HoursPage() {
+  const t = await getTranslations("worker.hours");
+  const format = await getFormatter();
+  const nf = { format: (n: number) => format.number(n, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) };
   const { workerId, companyId } = await requireWorker();
   const month = todayIn().slice(0, 7);
   const rows = (await workedHours(companyId, workerId))
@@ -23,12 +25,12 @@ export default async function HoursPage() {
     <main className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-md flex-col gap-6 p-4">
       <div className="flex flex-col items-center gap-1 py-4">
         <Clock aria-hidden className="text-muted-foreground size-8" />
-        <h1 className="text-muted-foreground text-sm">Este mês</h1> {/* i18n */}
-        <p className="text-5xl font-semibold tabular-nums">{nf.format(total)} h</p>
+        <h1 className="text-muted-foreground text-sm">{t("thisMonth")}</h1>
+        <p className="text-5xl font-semibold tabular-nums">{t("value", { hours: nf.format(total) })}</p>
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-muted-foreground text-center">Ainda sem horas este mês</p> /* i18n */
+        <p className="text-muted-foreground text-center">{t("empty")}</p>
       ) : (
         <ul className="divide-border flex flex-col divide-y rounded-lg border">
           {rows.map((r) => {
@@ -44,7 +46,7 @@ export default async function HoursPage() {
                   </p>
                 </div>
                 <p className="shrink-0 font-semibold tabular-nums">
-                  {outT ? `${nf.format(r.hours)} h` : "em curso" /* i18n */}
+                  {outT ? t("value", { hours: nf.format(r.hours) }) : t("inProgress")}
                 </p>
               </li>
             );

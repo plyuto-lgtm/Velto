@@ -1,0 +1,105 @@
+{
+  "list": {
+    "title": "Workers",
+    "newWorker": "New worker",
+    "import": "Import",
+    "emptyTitle": "No workers yet",
+    "emptyDescription": "Add a name, phone number and contract hours. The invite is sent by SMS.",
+    "noDays": "No days",
+    "columns": {
+      "name": "Name",
+      "phone": "Phone",
+      "language": "Language",
+      "hoursWeek": "Hours/week",
+      "availability": "Available",
+      "invite": "Invite"
+    }
+  },
+  "language": {
+    "ptPT": "Português",
+    "en": "English"
+  },
+  "invite": {
+    "notSent": "Invite not sent",
+    "sent": "Invite sent",
+    "joined": "Active"
+  },
+  "weekdays": {
+    "letter": {
+      "d1": "M",
+      "d2": "T",
+      "d3": "W",
+      "d4": "T",
+      "d5": "F",
+      "d6": "S",
+      "d7": "S"
+    },
+    "short": {
+      "d1": "Mon",
+      "d2": "Tue",
+      "d3": "Wed",
+      "d4": "Thu",
+      "d5": "Fri",
+      "d6": "Sat",
+      "d7": "Sun"
+    },
+    "long": {
+      "d1": "Monday",
+      "d2": "Tuesday",
+      "d3": "Wednesday",
+      "d4": "Thursday",
+      "d5": "Friday",
+      "d6": "Saturday",
+      "d7": "Sunday"
+    }
+  },
+  "detail": {
+    "phone": "Phone",
+    "channel": "Channel",
+    "urgentOffers": "Urgent offers",
+    "yes": "Yes",
+    "no": "No",
+    "language": "Language",
+    "hoursWeek": "Hours/week",
+    "availability": "Available",
+    "invite": "Invite",
+    "lastSeen": "Last access",
+    "never": "Never",
+    "edit": "Edit",
+    "absences": "Absences",
+    "noAbsences": "No absences",
+    "messages": "Messages"
+  },
+  "actions": {
+    "createLink": "Create access link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy",
+    "inviteSent": "Invite sent",
+    "linkLabel": "Access link",
+    "copy": "Copy",
+    "linkHint": "The link was also sent to the worker by message. Valid for 7 days. A new link replaces the previous one.",
+    "moreActions": "More actions",
+    "archived": "Worker archived",
+    "archive": "Archive"
+  },
+  "form": {
+    "close": "Close",
+    "titleEdit": "Edit worker",
+    "titleNew": "New worker",
+    "descriptionEdit": "Update the worker's details.",
+    "descriptionNew": "After saving, send the invite from the worker's page.",
+    "saved": "Worker saved",
+    "name": "Name",
+    "phone": "Phone",
+    "phoneHint": "Receives messages by WhatsApp or SMS",
+    "channel": "Channel",
+    "language": "Language",
+    "hoursWeek": "Contract hours per week",
+    "optIn": "Accepts urgent replacement offers",
+    "optInHint": "May receive these offers outside quiet hours",
+    "days": "Available days",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…"
+  }
+}
