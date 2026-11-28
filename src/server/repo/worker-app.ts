@@ -4,6 +4,7 @@ import { hashToken, newToken } from "@/lib/tokens";
 import { newId, store } from "../mock-store";
 import type { ClockEvent, Id, Issue, Photo, Shift, Site, TaskCompletion, WorkerLanguage } from "../types";
 import { getWeek } from "./schedule";
+import { effectiveEvents } from "./time-records";
 
 export const NOTICE_VERSION = "2026-11";
 const INVITE_DAYS = 7;
@@ -173,6 +174,7 @@ export async function scanAtSite(
     method: "qr" as const,
     deviceTime,
     serverTime: iso(now),
+    effectiveTime: iso(now),
     offline: false,
     corrects: null,
     reason: null,
@@ -195,22 +197,19 @@ export async function scanAtSite(
 
 /** Hours from paired in/out events, per local date of the check-in. Uses the latest correction of each event. */
 export async function workedHours(companyId: Id, workerId: Id, tz = DEFAULT_TZ) {
-  const events = await clockEventsFor(companyId, workerId);
-  const corrected = new Map<Id, ClockEvent>();
-  for (const e of events) if (e.corrects) corrected.set(e.corrects, e);
-  const effective = events.filter((e) => e.corrects === null).map((e) => corrected.get(e.id) ?? e);
+  const effective = effectiveEvents(companyId, workerId);
   const days: { date: string; siteId: Id; in: string; out: string | null; hours: number }[] = [];
   for (let i = 0; i < effective.length; i++) {
     const e = effective[i]!;
     if (e.type !== "in") continue;
     const next = effective[i + 1];
-    const out = next?.type === "out" ? next.serverTime : null;
+    const out = next?.type === "out" ? next.effectiveTime : null;
     days.push({
-      date: utcToZoned(e.serverTime, tz).date,
+      date: utcToZoned(e.effectiveTime, tz).date,
       siteId: e.siteId,
-      in: e.serverTime,
+      in: e.effectiveTime,
       out,
-      hours: out ? (Date.parse(out) - Date.parse(e.serverTime)) / 3_600_000 : 0,
+      hours: out ? (Date.parse(out) - Date.parse(e.effectiveTime)) / 3_600_000 : 0,
     });
   }
   return days;

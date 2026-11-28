@@ -18,6 +18,8 @@ const messages: Record<string, string> = {
   shift_covered: "Este turno já tem trabalhador",
   offer_invalid: "Este link já não é válido",
   invalid_input: "Verifique os dados",
+  event_not_found: "Registo não encontrado",
+  reason_required: "Indique o motivo",
   invite_invalid: "Este link já não é válido. Peça um novo.",
   accept_required: "Aceite o aviso de privacidade para continuar",
   qr_invalid: "Este código não é desta empresa",
