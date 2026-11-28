@@ -27,7 +27,7 @@ export const clientInput = z.object({
 });
 
 export const siteInput = z.object({
-  clientId: z.string().min(1),
+  clientId: z.string().trim().min(1),
   name: text(120),
   address: text(300),
   contractHoursMonth: z.coerce.number().min(0).max(2000),

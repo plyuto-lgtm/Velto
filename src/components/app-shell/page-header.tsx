@@ -8,7 +8,7 @@ type PageHeaderProps = {
 
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
-    <header className="bg-background border-border sticky top-0 z-10 flex items-center justify-between gap-4 border-b px-6 py-4">
+    <header className="bg-background border-border sticky top-0 z-10 flex items-center justify-between gap-4 border-b px-6 py-4 print:hidden">
       <div className="min-w-0">
         <h1 className="text-lg font-semibold">{title}</h1>
         {description ? <p className="text-muted-foreground text-sm">{description}</p> : null}

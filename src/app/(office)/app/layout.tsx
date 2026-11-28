@@ -4,6 +4,9 @@ import { Sidebar } from "@/components/app-shell/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+// Owner pages are per-company and per-session: never prerender them.
+export const dynamic = "force-dynamic";
+
 export default function OfficeLayout({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider>
