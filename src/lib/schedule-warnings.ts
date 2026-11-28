@@ -1,6 +1,6 @@
 import { hoursBetween } from "@/lib/time";
 
-import type { Id, Shift, Site, Worker } from "./types";
+import type { Id, Shift, Site, Worker } from "@/server/types";
 
 export type ScheduleWarning =
   | { kind: "double_booking"; workerId: Id; shiftIds: [Id, Id] }

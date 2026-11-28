@@ -5,7 +5,7 @@ import { addDays, weekDates } from "@/lib/time";
 import { listSites, type SiteRow } from "./repo/sites";
 import { getWeek, isUnpublished, listShiftsBetween, type WeekData } from "./repo/schedule";
 import { listWorkers } from "./repo/workers";
-import { scheduleWarnings, type ScheduleWarning } from "./schedule-warnings";
+import { scheduleWarnings, type ScheduleWarning } from "@/lib/schedule-warnings";
 import type { Id, Worker } from "./types";
 
 export type ScheduleView = WeekData & {

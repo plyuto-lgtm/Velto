@@ -134,8 +134,8 @@ export async function createShift(
 
 /** Edits one occurrence. A rule-generated shift stays linked so it is not generated twice. */
 export async function updateShift(companyId: Id, shiftId: Id, input: ShiftInput, tz = DEFAULT_TZ): Promise<Shift> {
-  assertRefs(companyId, input.siteId, input.workerId);
   const shift = findShift(companyId, shiftId);
+  assertRefs(companyId, input.siteId, input.workerId);
   Object.assign(shift, input, shiftInstants(input.date, input.start, input.end, tz), { updatedAt: now() });
   return shift;
 }
