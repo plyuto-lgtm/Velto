@@ -1,1 +1,85 @@
-{}
+{
+  "title": "Hours and month end",
+  "prevMonth": "Previous month",
+  "nextMonth": "Next month",
+  "exportSummary": "Export summary (CSV)",
+  "exportDetail": "Export detail (CSV)",
+  "summary": {
+    "title": "Month summary",
+    "caption": "Month summary by worker",
+    "empty": "No workers this month"
+  },
+  "records": {
+    "title": "Records",
+    "all": "All",
+    "caption": "Time records for the month",
+    "empty": "No records this month"
+  },
+  "columns": {
+    "worker": "Worker",
+    "planned": "Planned",
+    "worked": "Worked",
+    "diff": "Difference",
+    "absences": "Absences",
+    "toReview": "To review",
+    "date": "Date",
+    "site": "Site",
+    "in": "Check-in",
+    "out": "Check-out",
+    "hours": "Hours",
+    "notes": "Notes"
+  },
+  "flags": {
+    "missing_out": "Missing check-out",
+    "no_shift": "No shift",
+    "edited": "Edited",
+    "long": "Over 12 h"
+  },
+  "method": {
+    "qr": "QR",
+    "owner": "Owner"
+  },
+  "correct": {
+    "button": "Correct",
+    "title": "Correct record",
+    "whatToDo": "What do you want to do?",
+    "addOut": "Add check-out",
+    "fixIn": "Correct check-in",
+    "fixOut": "Correct check-out",
+    "saved": "Record corrected",
+    "reasonHint": "This is logged. The original record is not deleted.",
+    "date": "Date",
+    "time": "Time",
+    "reason": "Reason",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save correction",
+    "in": "Check-in",
+    "out": "Check-out",
+    "history": "History: {title}",
+    "original": "Original {time}",
+    "originalMethod": "Original {time} ({method})",
+    "corrected": "Corrected to {time} · {reason} · {date}"
+  },
+  "export": {
+    "summaryHeaders": {
+      "worker": "Worker",
+      "planned": "Planned hours",
+      "worked": "Worked hours",
+      "absences": "Absences",
+      "toReview": "To review"
+    },
+    "detailHeaders": {
+      "worker": "Worker",
+      "date": "Date",
+      "site": "Site",
+      "in": "Check-in",
+      "out": "Check-out",
+      "hours": "Hours",
+      "planned": "Planned hours",
+      "notes": "Notes"
+    },
+    "fileSummary": "velto-hours-{month}.csv",
+    "fileDetail": "velto-hours-{month}-detail.csv"
+  }
+}

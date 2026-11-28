@@ -1,1 +1,104 @@
-{}
+{
+  "tabs": {
+    "nav": "Navegação",
+    "today": "Hoje",
+    "week": "Semana",
+    "hours": "Horas"
+  },
+  "today": {
+    "greeting": "Olá, {name}",
+    "noShifts": "Sem turnos hoje",
+    "viewWeek": "Ver semana",
+    "tomorrow": "Amanhã",
+    "notStarted": "Por começar",
+    "hereSince": "No local desde {time}",
+    "cantGo": "Não posso ir",
+    "scanHint": "Leia o QR no local para registar entrada e saída.",
+    "reportProblem": "Reportar problema"
+  },
+  "week": {
+    "title": "Próximos turnos",
+    "empty": "Sem turnos nas próximas 2 semanas",
+    "today": "Hoje",
+    "tomorrow": "Amanhã",
+    "cantGo": "Não posso ir",
+    "addToCalendar": "Adicionar ao meu calendário"
+  },
+  "hours": {
+    "thisMonth": "Este mês",
+    "empty": "Ainda sem horas este mês",
+    "inProgress": "em curso",
+    "value": "{hours} h"
+  },
+  "absence": {
+    "notFound": "Turno não encontrado",
+    "back": "Voltar",
+    "reason": "Motivo",
+    "reasons": {
+      "sick": "Doente",
+      "family": "Família",
+      "transport": "Transporte",
+      "other": "Outro"
+    },
+    "note": "Nota (opcional)",
+    "submit": "Avisar",
+    "sent": "Avisámos o responsável"
+  },
+  "offer": {
+    "invalid": "Este link já não é válido",
+    "accepted": "O turno é seu",
+    "viewDay": "Ver o meu dia",
+    "declined": "Obrigado pela resposta",
+    "covered": "Este turno já foi coberto. Obrigado!",
+    "accept": "Sim, aceito",
+    "decline": "Não posso"
+  },
+  "join": {
+    "invalid": "Este link já não é válido. Peça um novo ao seu responsável.",
+    "greeting": "Olá, {name}",
+    "language": "Idioma",
+    "privacy": "Privacidade",
+    "bullet1": "Registamos a hora de entrada e saída, o local e as fotos das tarefas.",
+    "bullet2": "Localização: só um ponto à entrada, e apenas se a empresa ativar.",
+    "bullet3": "Nunca somos localizados de forma contínua.",
+    "bullet4": "O seu telefone só é visível para a empresa.",
+    "bullet5": "Os registos de horas são guardados 5 anos, por lei. Pode pedir uma cópia.",
+    "version": "Versão {version}",
+    "accept": "Li e aceito",
+    "start": "Começar"
+  },
+  "noAccess": {
+    "title": "Abra o link que recebeu por SMS"
+  },
+  "scan": {
+    "invalidQr": "Código QR inválido",
+    "checkedIn": "Entrada registada {time}",
+    "checkedOut": "Saída registada {time}",
+    "checkIn": "Entrada",
+    "checkOut": "Saída",
+    "back": "Voltar"
+  },
+  "report": {
+    "sent": "Enviado ao responsável",
+    "back": "Voltar",
+    "site": "Local",
+    "whatHappened": "O que aconteceu?",
+    "photoChosen": "Foto escolhida",
+    "addPhoto": "Adicionar foto",
+    "send": "Enviar"
+  },
+  "checklist": {
+    "title": "Tarefas",
+    "progress": "{count} de {total}",
+    "done": "Feito",
+    "complete": "Concluir: {task}",
+    "photo": "Foto: {task}"
+  },
+  "copyLink": {
+    "copy": "Copiar link",
+    "copied": "Copiado"
+  },
+  "calendar": {
+    "name": "Velto · Turnos"
+  }
+}

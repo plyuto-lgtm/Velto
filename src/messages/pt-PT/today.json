@@ -1,1 +1,41 @@
-{}
+{
+  "title": "Hoje",
+  "setup": {
+    "title": "Configure a sua empresa",
+    "description": "Importe locais, trabalhadores e horário a partir do Excel.",
+    "start": "Começar"
+  },
+  "invitesPending": "{count, plural, one {# trabalhador ainda sem convite} other {# trabalhadores ainda sem convite}}",
+  "empty": {
+    "title": "Sem turnos hoje",
+    "description": "Os turnos de hoje aparecem aqui, com atrasos e faltas no topo."
+  },
+  "stats": {
+    "late": "Atrasados",
+    "uncovered": "Por cobrir",
+    "in": "Em curso",
+    "done": "Concluídos",
+    "of": "de {total}"
+  },
+  "openIssues": "{count, plural, one {# ocorrência aberta} other {# ocorrências abertas}}",
+  "table": {
+    "status": "Estado",
+    "time": "Horário",
+    "site": "Local",
+    "worker": "Trabalhador",
+    "checkIn": "Entrada",
+    "checkOut": "Saída"
+  },
+  "absence": "Falta: {reason}",
+  "lateMin": "+{min} min",
+  "open": "Abrir",
+  "later": "{count, plural, one {Mais # turno por cobrir esta semana} other {Mais # turnos por cobrir esta semana}}",
+  "status": {
+    "late": "Atrasado",
+    "lateMin": "Atrasado · {min} min",
+    "uncovered": "Por cobrir",
+    "in": "Em curso",
+    "upcoming": "A seguir",
+    "done": "Concluído"
+  }
+}

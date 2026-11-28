@@ -1,4 +1,5 @@
 import { AlertTriangle, Repeat } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { DragEventHandler } from "react";
 
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ type ShiftChipProps = {
 };
 
 export function ShiftChip({ shift, label, warned, dragging, onClick, onDragStart, onDragEnd }: ShiftChipProps) {
+  const t = useTranslations("schedule.chip");
   const unpublished = isShiftUnpublished(shift);
   return (
     <button
@@ -44,13 +46,13 @@ export function ShiftChip({ shift, label, warned, dragging, onClick, onDragStart
         {shift.ruleId ? (
           <>
             <Repeat className="text-muted-foreground size-3" aria-hidden="true" />
-            <span className="sr-only">Repetido {/* i18n */}</span>
+            <span className="sr-only">{t("repeated")}</span>
           </>
         ) : null}
         {warned ? (
           <>
             <AlertTriangle className="text-destructive ml-auto size-3" aria-hidden="true" />
-            <span className="sr-only">Aviso {/* i18n */}</span>
+            <span className="sr-only">{t("warning")}</span>
           </>
         ) : null}
         {unpublished ? (
@@ -59,12 +61,12 @@ export function ShiftChip({ shift, label, warned, dragging, onClick, onDragStart
               className={cn("bg-primary size-1.5 shrink-0 rounded-full", !warned && "ml-auto")}
               aria-hidden="true"
             />
-            <span className="sr-only">Não publicado {/* i18n */}</span>
+            <span className="sr-only">{t("unpublished")}</span>
           </>
         ) : null}
       </span>
       <span className={cn("block truncate", label === null ? "text-foreground font-medium" : "text-muted-foreground")}>
-        {label ?? "Sem trabalhador" /* i18n */}
+        {label ?? t("noWorker")}
       </span>
     </button>
   );

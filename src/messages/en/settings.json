@@ -1,1 +1,28 @@
-{}
+{
+  "title": "Settings",
+  "company": {
+    "title": "Company and messages"
+  },
+  "initial": {
+    "title": "Initial setup",
+    "description": "Import sites, workers and schedule from Excel.",
+    "open": "Open wizard"
+  },
+  "messages": {
+    "title": "Sent messages",
+    "description": "Real WhatsApp/SMS sending goes live once the accounts are connected. Until then, messages are logged here."
+  },
+  "form": {
+    "name": "Company name",
+    "quietStart": "Quiet hours: start",
+    "quietEnd": "Quiet hours: end",
+    "quietNote": "No messages in this window, except urgent offers to workers who opted in",
+    "reminderTime": "Reminder time",
+    "reminderHint": "The evening before each shift, one message per worker",
+    "smsFallback": "Send by SMS if WhatsApp fails",
+    "lateThreshold": "Late threshold (minutes)",
+    "saved": "Settings saved",
+    "saving": "Saving…",
+    "save": "Save"
+  }
+}

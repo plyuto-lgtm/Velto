@@ -1,1 +1,63 @@
-{}
+{
+  "title": "Set up company",
+  "description": "Five steps to get everything ready.",
+  "stepsNav": "Steps",
+  "done": "(done)",
+  "steps": {
+    "empresa": "Company",
+    "locais": "Sites",
+    "trabalhadores": "Workers",
+    "horario": "Schedule",
+    "convites": "Invites"
+  },
+  "company": {
+    "text": "Confirm the company name, time zone and rules in settings.",
+    "open": "Open settings"
+  },
+  "invites": {
+    "allSent": "All invites have been sent",
+    "goToday": "Go to Today",
+    "pending": "{count} still to send.",
+    "note": "Each worker gets a link by WhatsApp or SMS. Nothing to install.",
+    "send": "Send invites ({count})",
+    "sending": "Sending…",
+    "sent": "{count, plural, one {# invite sent} other {# invites sent}}"
+  },
+  "templateFile": {
+    "sites": "velto-template-sites.csv",
+    "workers": "velto-template-workers.csv",
+    "schedule": "velto-template-schedule.csv"
+  },
+  "import": {
+    "tooBig": "File too large (max 1 MB)",
+    "invalidFile": "Invalid file",
+    "imported": "{count} imported",
+    "step1": "1. Download the template",
+    "templateButton": "CSV template",
+    "required": "(required)",
+    "step2": "2. Fill it in with Excel and save as CSV",
+    "scheduleHint": "Each row creates a shift that repeats on those days. You can adjust it later in the schedule.",
+    "addOneByOne": "Or <link>add them one by one</link>.",
+    "step3": "3. Upload the file",
+    "next": "Next",
+    "missingColumns": "Missing columns: {columns}",
+    "tooMany": "Only the first 500 rows",
+    "ready": "{count, plural, one {# row ready} other {# rows ready}}",
+    "withErrors": "{count} with errors",
+    "errorsHeader": "Errors",
+    "importButton": "{count, plural, one {Import # row} other {Import # rows}}",
+    "errors": {
+      "required": "{column} is missing",
+      "phone": "Invalid phone number",
+      "phoneTaken": "Phone number already exists",
+      "phoneTwice": "Phone number repeated in the file",
+      "number": "{column}: invalid number",
+      "days": "Invalid days (e.g. mon,wed,fri)",
+      "time": "{column}: invalid time (e.g. 07:00)",
+      "date": "Invalid date (e.g. 07/12/2026)",
+      "site": "Site not found",
+      "worker": "Worker not found",
+      "siteExists": "Site already exists"
+    }
+  }
+}

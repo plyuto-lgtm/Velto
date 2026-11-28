@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, MoreHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +15,7 @@ import {
 import { archiveSiteAction } from "@/server/actions/sites";
 
 export function ArchiveSiteButton({ siteId }: { siteId: string }) {
+  const t = useTranslations("sites.archive");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -27,14 +29,14 @@ export function ArchiveSiteButton({ siteId }: { siteId: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="icon" aria-label="Mais ações" /* i18n */ disabled={pending}>
+        <Button type="button" variant="outline" size="icon" aria-label={t("moreActions")} disabled={pending}>
           <MoreHorizontal aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={archive} variant="destructive">
           <Archive aria-hidden />
-          Arquivar local{/* i18n */}
+          {t("action")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

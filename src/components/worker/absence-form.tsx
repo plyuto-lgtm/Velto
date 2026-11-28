@@ -2,22 +2,25 @@
 
 import { useActionState, useState } from "react";
 import { Bus, CircleHelp, Thermometer, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { initialActionState } from "@/server/actions/result";
 import { reportAbsenceAction } from "@/server/actions/worker-app";
 import { cn } from "@/lib/utils";
 
 const REASONS = [
-  { value: "sick", label: "Doente", Icon: Thermometer }, // i18n
-  { value: "family", label: "Família", Icon: Users }, // i18n
-  { value: "transport", label: "Transporte", Icon: Bus }, // i18n
-  { value: "other", label: "Outro", Icon: CircleHelp }, // i18n
+  { value: "sick", Icon: Thermometer },
+  { value: "family", Icon: Users },
+  { value: "transport", Icon: Bus },
+  { value: "other", Icon: CircleHelp },
 ] as const;
 
 export function AbsenceForm({ shiftId }: { shiftId: string }) {
+  const t = useTranslations("worker.absence");
+  const errorMessage = useErrorMessage();
   const [state, action, pending] = useActionState(reportAbsenceAction, initialActionState);
   const [reason, setReason] = useState<string>("");
 
@@ -27,8 +30,8 @@ export function AbsenceForm({ shiftId }: { shiftId: string }) {
     <form action={action} className="flex flex-1 flex-col gap-4">
       <input type="hidden" name="shiftId" value={shiftId} />
       <fieldset className="grid grid-cols-2 gap-3">
-        <legend className="sr-only">Motivo {/* i18n */}</legend>
-        {REASONS.map(({ value, label, Icon }) => (
+        <legend className="sr-only">{t("reason")}</legend>
+        {REASONS.map(({ value, Icon }) => (
           <label
             key={value}
             className={cn(
@@ -46,14 +49,14 @@ export function AbsenceForm({ shiftId }: { shiftId: string }) {
               required
             />
             <Icon className="size-8" aria-hidden="true" />
-            {label}
+            {t(`reasons.${value}`)}
           </label>
         ))}
       </fieldset>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="note" className="text-sm font-medium">
-          Nota (opcional) {/* i18n */}
+          {t("note")}
         </label>
         <Textarea id="note" name="note" rows={3} maxLength={300} />
       </div>
@@ -65,7 +68,7 @@ export function AbsenceForm({ shiftId }: { shiftId: string }) {
       ) : null}
 
       <Button type="submit" size="touch" className="mt-auto w-full" disabled={pending || !reason}>
-        Avisar {/* i18n */}
+        {t("submit")}
       </Button>
     </form>
   );

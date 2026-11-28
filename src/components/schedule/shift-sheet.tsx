@@ -2,24 +2,26 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { CoverPanel } from "@/components/schedule/cover-panel";
-import { absenceReasonLabel, absenceReasons } from "@/components/cover/labels";
+import { absenceReasons } from "@/components/cover/labels";
 import { describedBy, FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { WEEKDAY_NAMES, WEEKDAY_SHORT, WEEKDAYS } from "@/components/workers/weekdays";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { weekdayOf } from "@/lib/time";
 import { markAbsentAction } from "@/server/actions/cover";
 import { cancelShiftAction, createShiftAction, endRuleAction, updateShiftAction } from "@/server/actions/schedule";
 import { initialActionState, type ActionState } from "@/server/actions/result";
 import type { SiteRow } from "@/server/repo/sites";
 import type { AbsenceReason, Shift, Weekday, Worker } from "@/server/types";
+
+const WEEKDAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 
 type Props = {
   open: boolean;
@@ -31,14 +33,13 @@ type Props = {
 };
 
 export function ShiftSheet({ open, onOpenChange, sites, workers, shift, defaults }: Props) {
+  const t = useTranslations("schedule.sheet");
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-md" closeLabel="Fechar" /* i18n */>
+      <SheetContent className="sm:max-w-md" closeLabel={t("close")}>
         <SheetHeader>
-          <SheetTitle>{shift ? "Editar turno" : "Novo turno"}</SheetTitle> {/* i18n */}
-          <SheetDescription>
-            {shift ? "Atualize os dados do turno." : "Planeie um turno num local."} {/* i18n */}
-          </SheetDescription>
+          <SheetTitle>{shift ? t("editTitle") : t("newTitle")}</SheetTitle>
+          <SheetDescription>{shift ? t("editDescription") : t("newDescription")}</SheetDescription>
         </SheetHeader>
         {open ? (
           <ShiftForm
@@ -57,6 +58,10 @@ export function ShiftSheet({ open, onOpenChange, sites, workers, shift, defaults
 type FormProps = Pick<Props, "sites" | "workers" | "shift" | "defaults"> & { onDone: () => void };
 
 function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
+  const t = useTranslations("schedule.sheet");
+  const tw = useTranslations("schedule.weekday");
+  const tCover = useTranslations("cover");
+  const errorMessage = useErrorMessage();
   const router = useRouter();
   const action = shift ? updateShiftAction.bind(null, shift.id) : createShiftAction;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, initialActionState);
@@ -78,9 +83,9 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
   useEffect(() => {
     if (!state.ok || handled.current === state) return;
     handled.current = state;
-    toast.success(shift ? "Turno guardado" : "Turno criado"); // i18n
+    toast.success(shift ? t("saved") : t("created"));
     onDone();
-  }, [state, shift, onDone]);
+  }, [state, shift, onDone, t]);
 
   function run(kind: "cancel" | "rule") {
     if (!shift) return;
@@ -101,7 +106,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
         setActionError(res.error);
         return;
       }
-      toast.success(kind === "cancel" ? "Turno cancelado" : "Repetição terminada"); // i18n
+      toast.success(kind === "cancel" ? t("cancelled") : t("ruleEnded"));
       router.refresh();
       onDone();
     });
@@ -117,7 +122,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
         setActionError(res.error);
         return;
       }
-      toast.success("Falta registada"); // i18n
+      toast.success(t("absenceRecorded"));
       router.refresh();
     });
   }
@@ -131,8 +136,8 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
   const err = (k: string) => errorMessage(fe[k]);
   const generalError = errorMessage(actionError ?? state.error);
   const endsNextDay = !!start && !!end && end <= start;
-  const endHint = endsNextDay ? "Termina no dia seguinte" : undefined; // i18n
-  const untilHint = "Vazio = sem fim"; // i18n
+  const endHint = endsNextDay ? t("endsNextDay") : undefined;
+  const untilHint = t("untilHint");
   const weekdaysError = err("weekdays");
   const busyAny = pending || busy;
 
@@ -147,12 +152,8 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
             {generalError}
           </p>
         ) : null}
-        {shift?.ruleId ? (
-          <p className="text-muted-foreground text-sm">
-            Turno repetido. As alterações aplicam-se só a este dia. {/* i18n */}
-          </p>
-        ) : null}
-        <FormField id="shift-site" label="Local" /* i18n */ error={err("siteId")}>
+        {shift?.ruleId ? <p className="text-muted-foreground text-sm">{t("repeatedNote")}</p> : null}
+        <FormField id="shift-site" label={t("site")} error={err("siteId")}>
           <NativeSelect
             id="shift-site"
             name="siteId"
@@ -167,7 +168,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
             ))}
           </NativeSelect>
         </FormField>
-        <FormField id="shift-worker" label="Trabalhador" /* i18n */ error={err("workerId")}>
+        <FormField id="shift-worker" label={t("worker")} error={err("workerId")}>
           <NativeSelect
             id="shift-worker"
             name="workerId"
@@ -175,15 +176,15 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
             aria-invalid={!!err("workerId")}
             aria-describedby={describedBy("shift-worker", { error: err("workerId") })}
           >
-            <option value="">Sem trabalhador</option> {/* i18n */}
+            <option value="">{t("noWorker")}</option>
             {workers.map((w) => (
               <option key={w.id} value={w.id}>
-                {w.name} ({w.contractHoursWeek} h/sem) {/* i18n */}
+                {t("workerOption", { name: w.name, hours: w.contractHoursWeek })}
               </option>
             ))}
           </NativeSelect>
         </FormField>
-        <FormField id="shift-date" label="Data" /* i18n */ error={err("date")}>
+        <FormField id="shift-date" label={t("date")} error={err("date")}>
           <Input
             id="shift-date"
             name="date"
@@ -196,7 +197,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
           />
         </FormField>
         <div className="grid grid-cols-2 gap-3">
-          <FormField id="shift-start" label="Início" /* i18n */ error={err("start")}>
+          <FormField id="shift-start" label={t("start")} error={err("start")}>
             <Input
               id="shift-start"
               name="start"
@@ -209,7 +210,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
               aria-describedby={describedBy("shift-start", { error: err("start") })}
             />
           </FormField>
-          <FormField id="shift-end" label="Fim" /* i18n */ hint={endHint} error={err("end")}>
+          <FormField id="shift-end" label={t("end")} hint={endHint} error={err("end")}>
             <Input
               id="shift-end"
               name="end"
@@ -223,7 +224,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
             />
           </FormField>
         </div>
-        <FormField id="shift-note" label="Nota (opcional)" /* i18n */ error={err("note")}>
+        <FormField id="shift-note" label={t("note")} error={err("note")}>
           <Textarea
             id="shift-note"
             name="note"
@@ -245,7 +246,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
                 onChange={(e) => setRepeat(e.target.checked)}
                 className="accent-primary focus-visible:ring-ring/50 size-4 rounded focus-visible:ring-[3px]"
               />
-              Repetir todas as semanas {/* i18n */}
+              {t("repeat")}
             </label>
             {repeat ? (
               <>
@@ -254,7 +255,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
                   aria-invalid={!!weekdaysError}
                   aria-describedby={describedBy("shift-days", { error: weekdaysError })}
                 >
-                  <legend className="mb-1.5 text-sm leading-none font-medium">Dias da semana {/* i18n */}</legend>
+                  <legend className="mb-1.5 text-sm leading-none font-medium">{t("weekdays")}</legend>
                   <div className="flex flex-wrap gap-1.5">
                     {WEEKDAYS.map((d) => (
                       <div key={d}>
@@ -269,10 +270,10 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
                         />
                         <label
                           htmlFor={`shift-day-${d}`}
-                          title={WEEKDAY_NAMES[d]}
+                          title={tw(`name.${d}`)}
                           className="border-input text-muted-foreground hover:bg-accent peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-ring/50 inline-flex h-9 min-w-11 cursor-pointer items-center justify-center rounded-md border px-2 text-sm font-medium select-none peer-focus-visible:ring-[3px]"
                         >
-                          {WEEKDAY_SHORT[d]}
+                          {tw(`short.${d}`)}
                         </label>
                       </div>
                     ))}
@@ -283,7 +284,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
                     </p>
                   ) : null}
                 </fieldset>
-                <FormField id="shift-until" label="Até" /* i18n */ hint={untilHint} error={err("until")}>
+                <FormField id="shift-until" label={t("until")} hint={untilHint} error={err("until")}>
                   <Input
                     id="shift-until"
                     name="until"
@@ -308,11 +309,11 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
                   disabled={busyAny}
                   onClick={() => run("cancel")}
                 >
-                  {confirm === "cancel" ? "Confirmar cancelamento" : "Cancelar turno"} {/* i18n */}
+                  {confirm === "cancel" ? t("confirmCancel") : t("cancelShift")}
                 </Button>
                 {shift.workerId && shift.cancelledAt === null && Date.parse(shift.endsAt) > Date.now() ? (
                   askReason ? (
-                    <div role="group" aria-label="Motivo da falta" /* i18n */ className="flex flex-wrap gap-1">
+                    <div role="group" aria-label={t("absenceReason")} className="flex flex-wrap gap-1">
                       {absenceReasons.map((r) => (
                         <Button
                           key={r}
@@ -322,7 +323,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
                           disabled={busyAny}
                           onClick={() => markAbsent(r)}
                         >
-                          {absenceReasonLabel[r]}
+                          {tCover(`absenceReason.${r}`)}
                         </Button>
                       ))}
                     </div>
@@ -335,7 +336,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
                       disabled={busyAny}
                       onClick={() => setAskReason(true)}
                     >
-                      Marcar falta {/* i18n */}
+                      {t("markAbsent")}
                     </Button>
                   )
                 ) : null}
@@ -347,8 +348,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
                     disabled={busyAny}
                     onClick={() => run("rule")}
                   >
-                    {confirm === "rule" ? "Confirmar fim da repetição" : "Terminar repetição a partir deste dia"}{" "}
-                    {/* i18n */}
+                    {confirm === "rule" ? t("confirmEndRule") : t("endRule")}
                   </Button>
                 ) : null}
               </>
@@ -356,10 +356,10 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
           </div>
           <div className="ml-auto flex gap-2">
             <Button type="button" variant="outline" onClick={onDone}>
-              Fechar {/* i18n */}
+              {t("closeButton")}
             </Button>
             <Button type="submit" disabled={busyAny}>
-              {pending ? "A guardar…" : "Guardar"} {/* i18n */}
+              {pending ? t("saving") : t("save")}
             </Button>
           </div>
         </div>
@@ -367,7 +367,7 @@ function ShiftForm({ sites, workers, shift, defaults, onDone }: FormProps) {
       {needsCover && shift ? (
         <section className="border-border mx-4 mb-4 grid gap-2 border-t pt-4" aria-labelledby="cover-title">
           <h3 id="cover-title" className="text-sm font-medium">
-            Cobrir turno {/* i18n */}
+            {t("coverTitle")}
           </h3>
           <CoverPanel shiftId={shift.id} />
         </section>

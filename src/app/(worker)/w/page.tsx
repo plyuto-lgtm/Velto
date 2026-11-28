@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AlertTriangle, CalendarDays, CalendarX2, KeyRound, MapPin, QrCode } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { WorkerChecklist } from "@/components/worker/checklist";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,14 +10,9 @@ import { listChecklist } from "@/server/repo/sites";
 import { completionsFor, openCheckIn, siteById, workerShifts } from "@/server/repo/worker-app";
 import { requireWorker } from "@/server/worker-session";
 
-function formatDate(date: string) {
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return new Intl.DateTimeFormat("pt-PT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(y, m - 1, d)),
-  );
-}
-
 export default async function WorkerToday() {
+  const t = await getTranslations("worker.today");
+  const format = await getFormatter();
   const { workerId, companyId, worker } = await requireWorker();
   const now = Date.now();
   const today = todayIn(DEFAULT_TZ, now);
@@ -29,8 +25,15 @@ export default async function WorkerToday() {
 
   const header = (
     <header className="flex flex-col gap-0.5">
-      <p className="text-muted-foreground text-sm">Olá, {firstName}</p> {/* i18n */}
-      <p className="text-base font-medium first-letter:uppercase">{formatDate(today)}</p>
+      <p className="text-muted-foreground text-sm">{t("greeting", { name: firstName })}</p>
+      <p className="text-base font-medium first-letter:uppercase">
+        {format.dateTime(new Date(`${today}T00:00:00Z`), {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: "UTC",
+        })}
+      </p>
     </header>
   );
 
@@ -44,10 +47,10 @@ export default async function WorkerToday() {
           <span className="bg-muted text-muted-foreground flex size-24 items-center justify-center rounded-full">
             <CalendarDays className="size-12" aria-hidden="true" />
           </span>
-          <h1 className="text-2xl font-semibold">Sem turnos hoje</h1> {/* i18n */}
+          <h1 className="text-2xl font-semibold">{t("noShifts")}</h1>
           <Link href="/w/week" className={cn(buttonVariants({ size: "touch", variant: "secondary" }), "w-full")}>
             <CalendarDays aria-hidden="true" className="size-6" />
-            Ver semana {/* i18n */}
+            {t("viewWeek")}
           </Link>
         </div>
       </main>
@@ -68,7 +71,7 @@ export default async function WorkerToday() {
       {header}
 
       <section className="bg-card text-card-foreground border-border flex flex-col gap-4 rounded-xl border p-4">
-        {!isToday ? <p className="text-muted-foreground text-sm font-medium">Amanhã</p> : null} {/* i18n */}
+        {!isToday ? <p className="text-muted-foreground text-sm font-medium">{t("tomorrow")}</p> : null}
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl leading-tight font-semibold">{site.name}</h1>
           <p className="text-xl font-medium tabular-nums">
@@ -81,7 +84,7 @@ export default async function WorkerToday() {
             here ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
           )}
         >
-          {here ? `No local desde ${utcToZoned(here.serverTime).time}` : "Por começar"} {/* i18n */}
+          {here ? t("hereSince", { time: utcToZoned(here.serverTime).time }) : t("notStarted")}
         </p>
         <a
           href={mapsUrl}
@@ -104,7 +107,7 @@ export default async function WorkerToday() {
             className={cn(buttonVariants({ size: "touch", variant: "outline" }), "w-full")}
           >
             <CalendarX2 className="size-6" aria-hidden="true" />
-            Não posso ir {/* i18n */}
+            {t("cantGo")}
           </Link>
         ) : null}
       </section>
@@ -113,7 +116,7 @@ export default async function WorkerToday() {
         <>
           <div className="border-border flex items-center gap-3 rounded-xl border border-dashed p-4">
             <QrCode className="text-primary size-10 shrink-0" aria-hidden="true" />
-            <p className="text-base font-medium">Leia o QR no local para registar entrada e saída.</p> {/* i18n */}
+            <p className="text-base font-medium">{t("scanHint")}</p>
           </div>
 
           <WorkerChecklist shiftId={shift.id} items={items} doneItemIds={doneItemIds} />
@@ -123,7 +126,7 @@ export default async function WorkerToday() {
             className={cn(buttonVariants({ size: "touch", variant: "secondary" }), "w-full")}
           >
             <AlertTriangle className="size-6" aria-hidden="true" />
-            Reportar problema {/* i18n */}
+            {t("reportProblem")}
           </Link>
         </>
       ) : null}

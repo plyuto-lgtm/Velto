@@ -1,34 +1,36 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { describedBy, FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { initialActionState, type ActionState } from "@/server/actions/result";
 import { updateSettingsAction } from "@/server/actions/settings";
 import type { CompanySettings } from "@/server/types";
 
 export function SettingsForm({ settings }: { settings: CompanySettings }) {
+  const t = useTranslations("settings.form");
+  const errorMessage = useErrorMessage();
   const [state, formAction, pending] = useActionState<ActionState, FormData>(updateSettingsAction, initialActionState);
   const handled = useRef<ActionState | null>(null);
 
   useEffect(() => {
     if (!state.ok || handled.current === state) return;
     handled.current = state;
-    toast.success("Definições guardadas"); // i18n
-  }, [state]);
+    toast.success(t("saved"));
+  }, [state, t]);
 
   const err = (key: string) => errorMessage(state.fieldErrors?.[key]);
-  const quietNote = "Nenhuma mensagem neste intervalo, exceto ofertas urgentes a quem aceitou"; // i18n
-  const reminderHint = "Na véspera de cada turno, uma mensagem por trabalhador"; // i18n
+  const quietNote = t("quietNote");
+  const reminderHint = t("reminderHint");
 
   return (
     <form action={formAction} className="grid max-w-xl gap-4">
-      <FormField id="settings-name" label="Nome da empresa" error={err("name")}>
-        {/* i18n */}
+      <FormField id="settings-name" label={t("name")} error={err("name")}>
         <Input
           id="settings-name"
           name="name"
@@ -41,8 +43,7 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
 
       <div className="grid gap-1.5">
         <div className="grid grid-cols-2 gap-3">
-          <FormField id="settings-quiet-start" label="Silêncio: início" error={err("quietStart")}>
-            {/* i18n */}
+          <FormField id="settings-quiet-start" label={t("quietStart")} error={err("quietStart")}>
             <Input
               id="settings-quiet-start"
               name="quietStart"
@@ -53,8 +54,7 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
               aria-describedby={describedBy("settings-quiet-start", { error: err("quietStart") })}
             />
           </FormField>
-          <FormField id="settings-quiet-end" label="Silêncio: fim" error={err("quietEnd")}>
-            {/* i18n */}
+          <FormField id="settings-quiet-end" label={t("quietEnd")} error={err("quietEnd")}>
             <Input
               id="settings-quiet-end"
               name="quietEnd"
@@ -69,7 +69,7 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
         <p className="text-muted-foreground text-sm">{quietNote}</p>
       </div>
 
-      <FormField id="settings-reminder" label="Hora do lembrete" hint={reminderHint} error={err("reminderTime")}>
+      <FormField id="settings-reminder" label={t("reminderTime")} hint={reminderHint} error={err("reminderTime")}>
         <Input
           id="settings-reminder"
           name="reminderTime"
@@ -90,12 +90,11 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
           className="accent-primary size-4"
         />
         <label htmlFor="settings-sms" className="text-sm">
-          Enviar por SMS se o WhatsApp falhar {/* i18n */}
+          {t("smsFallback")}
         </label>
       </div>
 
-      <FormField id="settings-late" label="Limite de atraso (minutos)" error={err("lateThresholdMin")}>
-        {/* i18n */}
+      <FormField id="settings-late" label={t("lateThreshold")} error={err("lateThresholdMin")}>
         <Input
           id="settings-late"
           name="lateThresholdMin"
@@ -117,7 +116,7 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
 
       <div>
         <Button type="submit" disabled={pending}>
-          {pending ? "A guardar…" : "Guardar"} {/* i18n */}
+          {pending ? t("saving") : t("save")}
         </Button>
       </div>
     </form>

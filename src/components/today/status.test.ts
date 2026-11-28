@@ -1,18 +1,18 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { todayStatusLabel, todayStatusVariant } from "./status";
+import { todayStatusMessage, todayStatusVariant } from "./status";
 
 describe("today status", () => {
-  it("labels late shifts with minutes", () => {
-    expect(todayStatusLabel({ status: "late", lateMin: 20 })).toBe("Atrasado · 20 min");
+  it("keys late shifts with minutes", () => {
+    expect(todayStatusMessage({ status: "late", lateMin: 20 })).toEqual({ key: "lateMin", min: 20 });
   });
-  it("labels the other statuses", () => {
-    expect(todayStatusLabel({ status: "late", lateMin: null })).toBe("Atrasado");
-    expect(todayStatusLabel({ status: "uncovered", lateMin: null })).toBe("Por cobrir");
-    expect(todayStatusLabel({ status: "in", lateMin: 21 })).toBe("Em curso");
-    expect(todayStatusLabel({ status: "upcoming", lateMin: null })).toBe("A seguir");
-    expect(todayStatusLabel({ status: "done", lateMin: null })).toBe("Concluído");
+  it("keys the other statuses", () => {
+    expect(todayStatusMessage({ status: "late", lateMin: null })).toEqual({ key: "late" });
+    expect(todayStatusMessage({ status: "uncovered", lateMin: null })).toEqual({ key: "uncovered" });
+    expect(todayStatusMessage({ status: "in", lateMin: 21 })).toEqual({ key: "in" });
+    expect(todayStatusMessage({ status: "upcoming", lateMin: null })).toEqual({ key: "upcoming" });
+    expect(todayStatusMessage({ status: "done", lateMin: null })).toEqual({ key: "done" });
   });
   it("maps tones", () => {
     expect(todayStatusVariant("late")).toBe("destructive");

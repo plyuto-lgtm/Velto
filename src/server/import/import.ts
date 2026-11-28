@@ -32,45 +32,65 @@ type SchedulePlan = {
 };
 type Plan = SitePlan | WorkerPlan | SchedulePlan;
 
-export type PreviewRow = { line: number; cells: Record<string, string>; errors: string[] };
+/**
+ * Row error: a code the UI translates (`setup.import.errors.<code>`) and, for some codes,
+ * the key of the column it is about (translated with the owner's column headers).
+ */
+export type ImportError = {
+  code:
+    | "required"
+    | "phone"
+    | "phoneTaken"
+    | "phoneTwice"
+    | "number"
+    | "days"
+    | "time"
+    | "date"
+    | "site"
+    | "worker"
+    | "siteExists";
+  column?: string;
+};
+
+export type PreviewRow = { line: number; cells: Record<string, string>; errors: ImportError[] };
 
 export type Preview = {
   kind: ImportKind;
+  /** Keys of required columns missing from the file. */
   missingHeaders: string[];
   rows: PreviewRow[];
   valid: number;
   tooMany: boolean;
 };
 
-// i18n: row error messages shown in the preview.
 const E = {
-  required: (h: string) => `Falta ${h}`,
-  phone: "Telemóvel inválido",
-  phoneTaken: "Telemóvel já existe",
-  phoneTwice: "Telemóvel repetido no ficheiro",
-  number: (h: string) => `${h}: número inválido`,
-  days: "Dias inválidos (ex.: seg,qua,sex)",
-  time: (h: string) => `${h}: hora inválida (ex.: 07:00)`,
-  date: "Data inválida (ex.: 07/12/2026)",
-  site: "Local não encontrado",
-  worker: "Trabalhador não encontrado",
-  siteExists: "Local já existe",
+  required: (column: string): ImportError => ({ code: "required", column }),
+  phone: { code: "phone" } as ImportError,
+  phoneTaken: { code: "phoneTaken" } as ImportError,
+  phoneTwice: { code: "phoneTwice" } as ImportError,
+  number: (column: string): ImportError => ({ code: "number", column }),
+  days: { code: "days" } as ImportError,
+  time: (column: string): ImportError => ({ code: "time", column }),
+  date: { code: "date" } as ImportError,
+  site: { code: "site" } as ImportError,
+  worker: { code: "worker" } as ImportError,
+  siteExists: { code: "siteExists" } as ImportError,
 };
 
-function plan(companyId: Id, kind: ImportKind, cells: Record<string, string>, seen: Set<string>): Plan | string[] {
+function plan(companyId: Id, kind: ImportKind, cells: Record<string, string>, seen: Set<string>): Plan | ImportError[] {
   const s = store();
-  const errors: string[] = [];
+  const errors: ImportError[] = [];
   const v = (k: string) => cells[k] ?? "";
-  const need = (k: string, h: string) => {
-    if (!v(k)) errors.push(E.required(h));
+  const need = (k: string) => {
+    if (!v(k)) errors.push(E.required(k));
     return v(k);
   };
   if (kind === "sites") {
-    const name = need("name", "Local");
-    const client = need("client", "Cliente");
-    const address = need("address", "Morada");
+    const name = need("name");
+    const client = need("client");
+    const address = need("address");
     const hours = v("hours") ? parseNumber(v("hours")) : 0;
-    if (hours === null || hours < 0) errors.push(E.number("Horas por mês"));
+    if (hours === null || hours < 0) errors.push(E.number("hours"));
     const key = normalize(name);
     if (
       name &&
@@ -82,8 +102,8 @@ function plan(companyId: Id, kind: ImportKind, cells: Record<string, string>, se
     return errors.length ? errors : { kind, name, client, address, hours: hours ?? 0, notes: v("notes") || null };
   }
   if (kind === "workers") {
-    const name = need("name", "Nome");
-    const phoneRaw = need("phone", "Telemóvel");
+    const name = need("name");
+    const phoneRaw = need("phone");
     const phone = phoneSchema.safeParse(phoneRaw);
     if (phoneRaw && !phone.success) errors.push(E.phone);
     if (phone.success) {
@@ -94,7 +114,7 @@ function plan(companyId: Id, kind: ImportKind, cells: Record<string, string>, se
       seen.add(phone.data);
     }
     const hours = v("hours") ? parseNumber(v("hours")) : 0;
-    if (hours === null || hours < 0 || hours > 60) errors.push(E.number("Horas por semana"));
+    if (hours === null || hours < 0 || hours > 60) errors.push(E.number("hours"));
     const days = v("days") ? parseWeekdays(v("days")) : [1, 2, 3, 4, 5];
     if (!days) errors.push(E.days);
     const lang = normalize(v("language"));
@@ -104,7 +124,7 @@ function plan(companyId: Id, kind: ImportKind, cells: Record<string, string>, se
     return { kind, name, phone: phone.data, language, hours: hours ?? 0, days: days as Weekday[], channel };
   }
   // schedule
-  const siteName = need("site", "Local");
+  const siteName = need("site");
   const site = s.sites.find(
     (x) => x.companyId === companyId && !x.archivedAt && normalize(x.name) === normalize(siteName),
   );
@@ -114,13 +134,13 @@ function plan(companyId: Id, kind: ImportKind, cells: Record<string, string>, se
     ? s.workers.find((w) => w.companyId === companyId && !w.archivedAt && normalize(w.name) === normalize(workerName))
     : null;
   if (workerName && !worker) errors.push(E.worker);
-  const days = need("days", "Dias") ? parseWeekdays(v("days")) : null;
+  const days = need("days") ? parseWeekdays(v("days")) : null;
   if (v("days") && !days) errors.push(E.days);
-  const start = need("start", "Início") ? parseTime(v("start")) : null;
-  if (v("start") && !start) errors.push(E.time("Início"));
-  const end = need("end", "Fim") ? parseTime(v("end")) : null;
-  if (v("end") && !end) errors.push(E.time("Fim"));
-  const from = need("from", "Desde") ? parseDate(v("from")) : null;
+  const start = need("start") ? parseTime(v("start")) : null;
+  if (v("start") && !start) errors.push(E.time("start"));
+  const end = need("end") ? parseTime(v("end")) : null;
+  if (v("end") && !end) errors.push(E.time("end"));
+  const from = need("from") ? parseDate(v("from")) : null;
   if (v("from") && !from) errors.push(E.date);
   if (errors.length || !site || !days || !start || !end || !from) return errors;
   return { kind, siteId: site.id, workerId: worker?.id ?? null, days: days as Weekday[], start, end, from };

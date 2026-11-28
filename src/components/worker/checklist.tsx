@@ -1,9 +1,10 @@
 "use client";
 
 import { Camera, Check, Circle, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { downscaleToJpeg } from "@/lib/downscale-image";
 import { cn } from "@/lib/utils";
 import { completeTaskAction } from "@/server/actions/worker-app";
@@ -13,6 +14,7 @@ import type { ChecklistItem } from "@/server/types";
 type Props = { shiftId: string; items: ChecklistItem[]; doneItemIds: string[] };
 
 export function WorkerChecklist({ shiftId, items, doneItemIds }: Props) {
+  const t = useTranslations("worker.checklist");
   const [done, setDone] = useState(() => new Set(doneItemIds));
   useEffect(() => setDone(new Set(doneItemIds)), [doneItemIds]);
   const count = items.filter((i) => done.has(i.id)).length;
@@ -21,11 +23,11 @@ export function WorkerChecklist({ shiftId, items, doneItemIds }: Props) {
     <section aria-labelledby="checklist-h" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
         <h2 id="checklist-h" className="text-xl font-semibold">
-          Tarefas {/* i18n */}
+          {t("title")}
         </h2>
         <span
           className="text-muted-foreground text-lg font-medium tabular-nums"
-          aria-label={`${count} de ${items.length}`}
+          aria-label={t("progress", { count, total: items.length })}
         >
           {count}/{items.length}
         </span>
@@ -56,6 +58,7 @@ function ChecklistRow({
   done: boolean;
   onDone: () => void;
 }) {
+  const t = useTranslations("worker.checklist");
   return (
     <li className="border-border bg-card text-card-foreground flex min-h-14 items-center justify-between gap-3 rounded-2xl border p-3">
       <div className="min-w-0">
@@ -63,7 +66,11 @@ function ChecklistRow({
         <p className={cn("text-base font-medium", done && "text-muted-foreground line-through")}>{item.task}</p>
       </div>
       {done ? (
-        <span className="text-success flex size-14 shrink-0 items-center justify-center" role="img" aria-label="Feito">
+        <span
+          className="text-success flex size-14 shrink-0 items-center justify-center"
+          role="img"
+          aria-label={t("done")}
+        >
           <Check className="size-8" aria-hidden />
         </span>
       ) : item.photoRequired ? (
@@ -79,6 +86,8 @@ const roundBtn =
   "flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50";
 
 function PlainTask({ shiftId, item, onDone }: { shiftId: string; item: ChecklistItem; onDone: () => void }) {
+  const t = useTranslations("worker.checklist");
+  const errorMessage = useErrorMessage();
   const [state, action, pending] = useActionState(async (prev: ActionState, fd: FormData) => {
     const res = await completeTaskAction(prev, fd);
     if (res.ok) onDone();
@@ -88,7 +97,7 @@ function PlainTask({ shiftId, item, onDone }: { shiftId: string; item: Checklist
     <form action={action} className="flex flex-col items-end gap-1">
       <input type="hidden" name="shiftId" value={shiftId} />
       <input type="hidden" name="itemId" value={item.id} />
-      <button type="submit" disabled={pending} className={roundBtn} aria-label={`Concluir: ${item.task}`}>
+      <button type="submit" disabled={pending} className={roundBtn} aria-label={t("complete", { task: item.task })}>
         {pending ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <Circle className="size-7" aria-hidden />}
       </button>
       {state.error ? (
@@ -101,6 +110,8 @@ function PlainTask({ shiftId, item, onDone }: { shiftId: string; item: Checklist
 }
 
 function PhotoTask({ shiftId, item, onDone }: { shiftId: string; item: ChecklistItem; onDone: () => void }) {
+  const t = useTranslations("worker.checklist");
+  const errorMessage = useErrorMessage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -135,7 +146,7 @@ function PhotoTask({ shiftId, item, onDone }: { shiftId: string; item: Checklist
           "focus-within:ring-ring/50 cursor-pointer focus-within:ring-[3px]",
           busy && "opacity-50",
         )}
-        aria-label={`Foto: ${item.task}`}
+        aria-label={t("photo", { task: item.task })}
       >
         {busy ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <Camera className="size-7" aria-hidden />}
         <input

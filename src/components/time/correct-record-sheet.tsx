@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { describedBy, FormField } from "@/components/form-field";
@@ -8,15 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { errorMessage } from "@/lib/error-messages";
+import { useErrorMessage } from "@/lib/error-messages";
 import { addEventAction, correctEventAction } from "@/server/actions/time-records";
 import { initialActionState, type ActionState } from "@/server/actions/result";
 
 export type HistoryEntry = {
   /** Local time HH:MM that this entry counts as. */
   time: string;
-  /** "QR" or "Dono" for the original; null for corrections. */
-  method: string | null;
+  /** How the original was recorded; null for corrections. */
+  method: "qr" | "owner" | null;
   reason: string | null;
   /** Local date (formatted) the entry was recorded. */
   recordedOn: string;
@@ -42,12 +43,13 @@ type Mode = "in" | "out" | "add";
 
 export function CorrectRecordSheet({ trigger, ...props }: CorrectRecordSheetProps) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations("time.correct");
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent className="sm:max-w-md" closeLabel="Fechar" /* i18n */>
+      <SheetContent className="sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Corrigir registo</SheetTitle> {/* i18n */}
+          <SheetTitle>{t("title")}</SheetTitle>
           <SheetDescription>
             {props.workerName} · {props.siteName}
           </SheetDescription>
@@ -60,23 +62,21 @@ export function CorrectRecordSheet({ trigger, ...props }: CorrectRecordSheetProp
 }
 
 function CorrectForm({ onDone, ...p }: Omit<CorrectRecordSheetProps, "trigger"> & { onDone: () => void }) {
+  const t = useTranslations("time.correct");
   const missingOut = p.outId === null;
   const [mode, setMode] = useState<Mode>(missingOut ? "add" : "in");
 
   return (
     <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
       <fieldset className="grid gap-2">
-        <legend className="mb-1 text-sm font-medium">O que quer fazer?</legend> {/* i18n */}
-        {missingOut ? (
-          <ModeOption value="add" mode={mode} onChange={setMode} label="Adicionar saída" /> /* i18n */
-        ) : null}
-        <ModeOption value="in" mode={mode} onChange={setMode} label="Corrigir entrada" /> {/* i18n */}
-        <ModeOption value="out" mode={mode} onChange={setMode} label="Corrigir saída" disabled={missingOut} />{" "}
-        {/* i18n */}
+        <legend className="mb-1 text-sm font-medium">{t("whatToDo")}</legend>
+        {missingOut ? <ModeOption value="add" mode={mode} onChange={setMode} label={t("addOut")} /> : null}
+        <ModeOption value="in" mode={mode} onChange={setMode} label={t("fixIn")} />
+        <ModeOption value="out" mode={mode} onChange={setMode} label={t("fixOut")} disabled={missingOut} />
       </fieldset>
       <ModeForm key={mode} mode={mode} p={p} onDone={onDone} />
-      <History title="Entrada" entries={p.history.in} /> {/* i18n */}
-      {p.outId ? <History title="Saída" entries={p.history.out} /> : null} {/* i18n */}
+      <History title={t("in")} entries={p.history.in} />
+      {p.outId ? <History title={t("out")} entries={p.history.out} /> : null}
     </div>
   );
 }
@@ -119,6 +119,8 @@ function ModeForm({
   p: Omit<CorrectRecordSheetProps, "trigger">;
   onDone: () => void;
 }) {
+  const t = useTranslations("time.correct");
+  const errorMessage = useErrorMessage();
   const adding = mode === "add";
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     adding ? addEventAction : correctEventAction,
@@ -129,15 +131,15 @@ function ModeForm({
   useEffect(() => {
     if (!state.ok || handled.current === state) return;
     handled.current = state;
-    toast.success("Registo corrigido"); // i18n
+    toast.success(t("saved"));
     onDone();
-  }, [state, onDone]);
+  }, [state, onDone, t]);
 
   const current = mode === "out" ? p.outLocal : p.inLocal;
   const defaults = adding ? { date: p.inLocal.date, time: "" } : (current ?? p.inLocal);
   const fe = state.fieldErrors ?? {};
   const err = (key: string) => (fe[key] ? errorMessage(fe[key]) : undefined);
-  const reasonHint = "Fica registado. O registo original não é apagado."; // i18n
+  const reasonHint = t("reasonHint");
   const eventId = mode === "out" ? p.outId : p.inId;
 
   return (
@@ -154,7 +156,7 @@ function ModeForm({
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <FormField id="rec-date" label="Data" error={err("date")}>
+        <FormField id="rec-date" label={t("date")} error={err("date")}>
           <Input
             id="rec-date"
             name="date"
@@ -165,7 +167,7 @@ function ModeForm({
             aria-describedby={describedBy("rec-date", { error: err("date") })}
           />
         </FormField>
-        <FormField id="rec-time" label="Hora" error={err("time")}>
+        <FormField id="rec-time" label={t("time")} error={err("time")}>
           <Input
             id="rec-time"
             name="time"
@@ -178,7 +180,7 @@ function ModeForm({
         </FormField>
       </div>
 
-      <FormField id="rec-reason" label="Motivo" hint={reasonHint} error={err("reason")}>
+      <FormField id="rec-reason" label={t("reason")} hint={reasonHint} error={err("reason")}>
         <Textarea
           id="rec-reason"
           name="reason"
@@ -198,10 +200,10 @@ function ModeForm({
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onDone}>
-          Cancelar {/* i18n */}
+          {t("cancel")}
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending ? "A guardar…" : adding ? "Adicionar saída" : "Guardar correção"} {/* i18n */}
+          {pending ? t("saving") : adding ? t("addOut") : t("save")}
         </Button>
       </div>
     </form>
@@ -209,16 +211,20 @@ function ModeForm({
 }
 
 function History({ title, entries }: { title: string; entries: HistoryEntry[] }) {
+  const t = useTranslations("time.correct");
+  const tm = useTranslations("time.method");
   if (entries.length === 0) return null;
   return (
-    <section aria-label={`Histórico: ${title}`} className="border-border border-t pt-3">
+    <section aria-label={t("history", { title })} className="border-border border-t pt-3">
       <h3 className="mb-1 text-sm font-medium">{title}</h3>
       <ul className="text-muted-foreground grid gap-1 text-sm">
         {entries.map((e, i) => (
           <li key={i}>
             {e.original
-              ? `Original ${e.time}${e.method ? ` (${e.method})` : ""}`
-              : `Corrigido para ${e.time} · ${e.reason ?? ""} · ${e.recordedOn}`}
+              ? e.method
+                ? t("originalMethod", { time: e.time, method: tm(e.method) })
+                : t("original", { time: e.time })
+              : t("corrected", { time: e.time, reason: e.reason ?? "", date: e.recordedOn })}
           </li>
         ))}
       </ul>

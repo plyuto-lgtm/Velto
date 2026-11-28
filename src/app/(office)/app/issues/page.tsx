@@ -1,3 +1,4 @@
+import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { CheckCircle2, TriangleAlert } from "lucide-react";
 
@@ -11,12 +12,12 @@ import { listSites } from "@/server/repo/sites";
 import { listWorkers } from "@/server/repo/workers";
 import { requireOwner } from "@/server/session";
 
-const fmt = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", dateStyle: "medium", timeStyle: "short" });
-
 export default async function IssuesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status: raw } = await searchParams;
   const status = raw === "resolved" ? "resolved" : "open";
   const { companyId } = await requireOwner();
+  const t = await getTranslations("issues");
+  const format = await getFormatter();
   const [issues, sites, workers] = await Promise.all([
     listIssues(companyId),
     listSites(companyId),
@@ -30,15 +31,15 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
   };
   const shown = issues.filter((i) => i.status === status);
   const tabs = [
-    { key: "open", label: "Abertas", href: "/app/issues" }, // i18n
-    { key: "resolved", label: "Resolvidas", href: "/app/issues?status=resolved" }, // i18n
+    { key: "open", label: t("open"), href: "/app/issues" },
+    { key: "resolved", label: t("resolved"), href: "/app/issues?status=resolved" },
   ] as const;
 
   return (
     <>
-      <PageHeader title="Ocorrências" /* i18n */ />
+      <PageHeader title={t("title")} />
       <div className="grid max-w-4xl gap-4 px-6 py-6">
-        <nav aria-label="Estado" /* i18n */ className="border-border flex gap-1 border-b">
+        <nav aria-label={t("statusNav")} className="border-border flex gap-1 border-b">
           {tabs.map((t) => (
             <Link
               key={t.key}
@@ -57,13 +58,9 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
         </nav>
         {shown.length === 0 ? (
           status === "open" ? (
-            <EmptyState
-              icon={CheckCircle2}
-              title="Sem ocorrências abertas" // i18n
-              description="Problemas reportados pelos trabalhadores, com foto, aparecem aqui." // i18n
-            />
+            <EmptyState icon={CheckCircle2} title={t("emptyOpen.title")} description={t("emptyOpen.description")} />
           ) : (
-            <EmptyState icon={TriangleAlert} title="Sem ocorrências resolvidas" /* i18n */ />
+            <EmptyState icon={TriangleAlert} title={t("emptyResolved")} />
           )
         ) : (
           <ul className="grid gap-2">
@@ -75,13 +72,13 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
                       href={`/app/photos/${i.photoId}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Abrir foto" /* i18n */
+                      aria-label={t("openPhoto")}
                       className="focus-visible:ring-ring/50 shrink-0 rounded-md outline-none focus-visible:ring-[3px]"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={`/app/photos/${i.photoId}`}
-                        alt="Foto da ocorrência" // i18n
+                        alt={t("photoAlt")}
                         width={64}
                         height={64}
                         className="border-border size-16 rounded-md border object-cover"
@@ -95,13 +92,13 @@ export default async function IssuesPage({ searchParams }: { searchParams: Promi
                         href={`/app/sites/${i.siteId}`}
                         className="text-foreground underline-offset-2 hover:underline"
                       >
-                        {siteName.get(i.siteId) ?? "Local removido"} {/* i18n */}
+                        {siteName.get(i.siteId) ?? t("siteRemoved")}
                       </Link>
                       {" · "}
-                      {workerName.get(i.workerId) ?? "Trabalhador removido"} {/* i18n */}
+                      {workerName.get(i.workerId) ?? t("workerRemoved")}
                       {" · "}
                       <time dateTime={i.createdAt} className="tabular-nums">
-                        {fmt.format(new Date(i.createdAt))}
+                        {format.dateTime(new Date(i.createdAt), { dateStyle: "medium", timeStyle: "short" })}
                       </time>
                     </p>
                   </div>

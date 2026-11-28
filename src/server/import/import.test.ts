@@ -15,7 +15,11 @@ describe("sites import", () => {
   it("previews errors per line without changing anything", async () => {
     const p = await previewImport(C, "sites", csv);
     expect(p.valid).toBe(1);
-    expect(p.rows.map((r) => r.errors)).toEqual([[], ["Local já existe"], ["Falta Morada"]]);
+    expect(p.rows.map((r) => r.errors)).toEqual([
+      [],
+      [{ code: "siteExists" }],
+      [{ code: "required", column: "address" }],
+    ]);
     expect(store().sites).toHaveLength(2);
   });
 
@@ -28,9 +32,26 @@ describe("sites import", () => {
 
   it("reports missing columns", async () => {
     const p = await previewImport(C, "sites", "Local;Cliente\nA;B");
-    expect(p.missingHeaders).toEqual(["Morada"]);
+    expect(p.missingHeaders).toEqual(["address"]);
     expect(p.valid).toBe(0);
     await expect(applyImport(C, "sites", "Local;Cliente\nA;B")).rejects.toThrow("import_headers");
+  });
+});
+
+describe("English headers", () => {
+  it("imports a sites file with EN column names", async () => {
+    const csv = "Site,Client,Address,Hours per month\nWarehouse Delta,Delta Ltd,1 Main St,12";
+    const p = await previewImport(C, "sites", csv);
+    expect(p.missingHeaders).toEqual([]);
+    expect(p.rows[0]!.errors).toEqual([]);
+    expect(await applyImport(C, "sites", csv)).toEqual({ created: 1, skipped: 0 });
+    expect(store().sites.find((x) => x.name === "Warehouse Delta")!.contractHoursMonth).toBe(12);
+  });
+  it("reads EN schedule headers and weekday names", async () => {
+    const csv = "Site;Days;Start;End;From\nEscritório Alfa;monday to friday;7:00;9:00;2026-11-30";
+    const p = await previewImport(C, "schedule", csv);
+    expect(p.missingHeaders).toEqual([]);
+    expect(p.rows[0]!.errors).toEqual([]);
   });
 });
 
@@ -46,9 +67,9 @@ describe("workers import", () => {
     const p = await previewImport(C, "workers", csv);
     expect(p.rows.map((r) => r.errors)).toEqual([
       [],
-      ["Telemóvel repetido no ficheiro"],
-      ["Telemóvel já existe"],
-      ["Telemóvel inválido", "Dias inválidos (ex.: seg,qua,sex)"],
+      [{ code: "phoneTwice" }],
+      [{ code: "phoneTaken" }],
+      [{ code: "phone" }, { code: "days" }],
     ]);
     await applyImport(C, "workers", csv);
     const a = store().workers.find((w) => w.name === "Pessoa A")!;
@@ -69,7 +90,7 @@ describe("schedule import", () => {
     const csv =
       "Local;Trabalhador;Dias;Início;Fim;Desde\nescritorio alfa;trabalhador dois;sáb;8h;12h;30/11/2026\nArmazém Beta;;seg,qua;18:00;20:00;2026-11-30\nNada;;seg;7;8;2026-11-30";
     const p = await previewImport(C, "schedule", csv);
-    expect(p.rows[2]!.errors).toEqual(["Local não encontrado"]);
+    expect(p.rows[2]!.errors).toEqual([{ code: "site" }]);
     expect(await applyImport(C, "schedule", csv)).toEqual({ created: 2, skipped: 1 });
     const { shifts } = await getWeek(C, "2026-11-30");
     const sat = shifts.find((x) => x.date === "2026-12-05" && x.workerId === "worker-2" && x.start === "08:00");
@@ -84,6 +105,6 @@ describe("schedule import", () => {
       "schedule",
       "Local;Dias;Início;Fim;Desde\nEscritório Alfa;seg;07:00;08:00;2026-11-30",
     );
-    expect(p.rows[0]!.errors).toEqual(["Local não encontrado"]);
+    expect(p.rows[0]!.errors).toEqual([{ code: "site" }]);
   });
 });

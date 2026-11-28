@@ -1,1 +1,17 @@
-{}
+{
+  "title": "Ocorrências",
+  "statusNav": "Estado",
+  "open": "Abertas",
+  "resolved": "Resolvidas",
+  "emptyOpen": {
+    "title": "Sem ocorrências abertas",
+    "description": "Problemas reportados pelos trabalhadores, com foto, aparecem aqui."
+  },
+  "emptyResolved": "Sem ocorrências resolvidas",
+  "openPhoto": "Abrir foto",
+  "photoAlt": "Foto da ocorrência",
+  "siteRemoved": "Local removido",
+  "workerRemoved": "Trabalhador removido",
+  "resolve": "Resolver",
+  "reopen": "Reabrir"
+}

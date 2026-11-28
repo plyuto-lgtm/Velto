@@ -1,3 +1,4 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 
@@ -25,14 +26,13 @@ import {
 import { requireOwner } from "@/server/session";
 import type { ClockEvent } from "@/server/types";
 import { cn } from "@/lib/utils";
-import { FLAG_LABEL } from "@/components/time/format";
 
 type Row = TimeRecord & { workerName: string; siteName: string; history: { in: HistoryEntry[]; out: HistoryEntry[] } };
 
 function toHistory(events: ClockEvent[]): HistoryEntry[] {
   return events.map((e) => ({
     time: utcToZoned(e.effectiveTime).time,
-    method: e.corrects ? null : e.method === "qr" ? "QR" : "Dono", // i18n
+    method: e.corrects ? null : e.method === "qr" ? "qr" : "owner",
     reason: e.reason,
     recordedOn: utcToZoned(e.serverTime).date.split("-").reverse().join("/"),
     original: e.corrects === null,
@@ -45,6 +45,8 @@ export default async function TimePage({
   searchParams: Promise<{ month?: string; worker?: string }>;
 }) {
   const { companyId } = await requireOwner();
+  const t = await getTranslations("time");
+  const locale = await getLocale();
   const sp = await searchParams;
   const month = isMonth(sp.month) ? sp.month : todayIn().slice(0, 7);
   const workerFilter = sp.worker || undefined;
@@ -83,7 +85,7 @@ export default async function TimePage({
   const summaryColumns: Array<DataTableColumn<MonthRow>> = [
     {
       key: "worker",
-      header: "Trabalhador", // i18n
+      header: t("columns.worker"),
       cell: (r) => (
         <Link
           href={href(month, r.workerId)}
@@ -93,21 +95,33 @@ export default async function TimePage({
         </Link>
       ),
     },
-    { key: "planned", header: "Previstas", align: "right", cell: (r) => formatHours(r.plannedHours) }, // i18n
-    { key: "worked", header: "Trabalhadas", align: "right", cell: (r) => formatHours(r.workedHours) }, // i18n
+    {
+      key: "planned",
+      header: t("columns.planned"),
+      align: "right",
+      cell: (r) => formatHours(r.plannedHours, locale),
+    },
+    {
+      key: "worked",
+      header: t("columns.worked"),
+      align: "right",
+      cell: (r) => formatHours(r.workedHours, locale),
+    },
     {
       key: "diff",
-      header: "Diferença", // i18n
+      header: t("columns.diff"),
       align: "right",
       cell: (r) => {
         const d = r.workedHours - r.plannedHours;
-        return <span className={Math.abs(d) < 0.05 ? "text-muted-foreground" : undefined}>{formatDiff(d)}</span>;
+        return (
+          <span className={Math.abs(d) < 0.05 ? "text-muted-foreground" : undefined}>{formatDiff(d, locale)}</span>
+        );
       },
     },
-    { key: "absences", header: "Faltas", align: "right", cell: (r) => r.absences }, // i18n
+    { key: "absences", header: t("columns.absences"), align: "right", cell: (r) => r.absences },
     {
       key: "review",
-      header: "Por rever", // i18n
+      header: t("columns.toReview"),
       align: "right",
       cell: (r) =>
         r.toReview > 0 ? (
@@ -119,34 +133,43 @@ export default async function TimePage({
   ];
 
   const recordColumns: Array<DataTableColumn<Row>> = [
-    { key: "date", header: "Data", cell: (r) => r.date.split("-").reverse().join("/") }, // i18n
-    { key: "worker", header: "Trabalhador", cell: (r) => r.workerName }, // i18n
-    { key: "site", header: "Local", cell: (r) => r.siteName }, // i18n
-    { key: "in", header: "Entrada", align: "right", cell: (r) => utcToZoned(r.in).time }, // i18n
+    { key: "date", header: t("columns.date"), cell: (r) => r.date.split("-").reverse().join("/") },
+    { key: "worker", header: t("columns.worker"), cell: (r) => r.workerName },
+    { key: "site", header: t("columns.site"), cell: (r) => r.siteName },
+    { key: "in", header: t("columns.in"), align: "right", cell: (r) => utcToZoned(r.in).time },
     {
       key: "out",
-      header: "Saída", // i18n
+      header: t("columns.out"),
       align: "right",
-      cell: (r) => (r.out ? utcToZoned(r.out).time : <Badge variant="warning">Falta saída</Badge>), // i18n
+      cell: (r) => (r.out ? utcToZoned(r.out).time : <Badge variant="warning">{t("flags.missing_out")}</Badge>),
     },
-    { key: "hours", header: "Horas", align: "right", cell: (r) => (r.out ? formatHours(r.roundedHours) : "—") }, // i18n
+    {
+      key: "hours",
+      header: t("columns.hours"),
+      align: "right",
+      cell: (r) => (r.out ? formatHours(r.roundedHours, locale) : "—"),
+    },
     {
       key: "planned",
-      header: "Previstas", // i18n
+      header: t("columns.planned"),
       align: "right",
       cell: (r) =>
-        r.plannedHours === null ? <span className="text-muted-foreground">—</span> : formatHours(r.plannedHours),
+        r.plannedHours === null ? (
+          <span className="text-muted-foreground">—</span>
+        ) : (
+          formatHours(r.plannedHours, locale)
+        ),
     },
     {
       key: "flags",
-      header: "Notas", // i18n
+      header: t("columns.notes"),
       cell: (r) => (
         <div className="flex flex-wrap gap-1">
           {r.flags
             .filter((f): f is Exclude<RecordFlag, "missing_out"> => f !== "missing_out")
             .map((f) => (
               <Badge key={f} variant={f === "edited" ? "secondary" : "warning"}>
-                {FLAG_LABEL[f]}
+                {t(`flags.${f}`)}
               </Badge>
             ))}
         </div>
@@ -154,7 +177,7 @@ export default async function TimePage({
     },
     {
       key: "actions",
-      header: "", // action column
+      header: "",
       align: "right",
       cell: (r) => (
         <CorrectRecordButton
@@ -173,63 +196,63 @@ export default async function TimePage({
     },
   ];
 
-  const label = monthLabel(month);
+  const label = monthLabel(month, locale);
   const filteredName = workerFilter ? workerName(workerFilter) : "";
 
   return (
     <>
       <PageHeader
-        title="Horas e fecho do mês" // i18n
+        title={t("title")}
         description={label}
         actions={
           <>
-            <Link href={href(shiftMonth(month, -1))} className={navLink} aria-label="Mês anterior" /* i18n */>
+            <Link href={href(shiftMonth(month, -1))} className={navLink} aria-label={t("prevMonth")}>
               <ChevronLeft aria-hidden="true" />
             </Link>
-            <Link href={href(shiftMonth(month, 1))} className={navLink} aria-label="Mês seguinte" /* i18n */>
+            <Link href={href(shiftMonth(month, 1))} className={navLink} aria-label={t("nextMonth")}>
               <ChevronRight aria-hidden="true" />
             </Link>
             <a href={exportHref(false)} download className={buttonVariants({ variant: "outline", size: "sm" })}>
               <Download aria-hidden="true" />
-              Exportar resumo (CSV) {/* i18n */}
+              {t("exportSummary")}
             </a>
             <a href={exportHref(true)} download className={buttonVariants({ variant: "outline", size: "sm" })}>
               <Download aria-hidden="true" />
-              Exportar detalhe (CSV) {/* i18n */}
+              {t("exportDetail")}
             </a>
           </>
         }
       />
       <div className="grid gap-6 p-6">
         <Card className="gap-3 p-4">
-          <CardTitle>Resumo do mês {/* i18n */}</CardTitle>
+          <CardTitle>{t("summary.title")}</CardTitle>
           <DataTable
-            caption="Resumo do mês por trabalhador" // i18n
+            caption={t("summary.caption")}
             columns={summaryColumns}
             rows={summary}
             getRowKey={(r) => r.workerId}
-            empty={<EmptyState title="Sem trabalhadores neste mês" /* i18n */ />}
+            empty={<EmptyState title={t("summary.empty")} />}
           />
         </Card>
 
         <Card className="gap-3 p-4">
           <div className="flex items-center justify-between gap-3">
             <CardTitle>
-              Registos {/* i18n */}
+              {t("records.title")}
               {filteredName ? <span className="text-muted-foreground font-normal"> · {filteredName}</span> : null}
             </CardTitle>
             {workerFilter ? (
               <Link href={href(month)} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                Todos {/* i18n */}
+                {t("records.all")}
               </Link>
             ) : null}
           </div>
           <DataTable
-            caption="Registos de horas do mês" // i18n
+            caption={t("records.caption")}
             columns={recordColumns}
             rows={rows}
             getRowKey={(r) => r.inId}
-            empty={<EmptyState title="Sem registos neste mês" /* i18n */ />}
+            empty={<EmptyState title={t("records.empty")} />}
           />
         </Card>
       </div>

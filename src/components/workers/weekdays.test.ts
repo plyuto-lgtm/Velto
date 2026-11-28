@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhone, WEEKDAY_LETTERS, WEEKDAY_NAMES, WEEKDAYS, weekdayNames } from "./weekdays";
+import { formatPhone, weekdayKey, WEEKDAYS, weekdayNames } from "./weekdays";
 
 describe("formatPhone", () => {
   it("groups +351 numbers", () => {
@@ -13,13 +13,12 @@ describe("formatPhone", () => {
 });
 
 describe("weekdays", () => {
-  it("has seven letters and names", () => {
+  it("has seven days with keys", () => {
     expect(WEEKDAYS).toHaveLength(7);
-    expect(Object.values(WEEKDAY_LETTERS).join("")).toBe("STQQSSD");
-    expect(Object.keys(WEEKDAY_NAMES)).toHaveLength(7);
+    expect(WEEKDAYS.map(weekdayKey)).toEqual(["d1", "d2", "d3", "d4", "d5", "d6", "d7"]);
   });
   it("returns names in week order", () => {
-    expect(weekdayNames([5, 1])).toEqual(["Segunda-feira", "Sexta-feira"]);
-    expect(weekdayNames([])).toEqual([]);
+    expect(weekdayNames([5, 1], (d) => `n${d}`)).toEqual(["n1", "n5"]);
+    expect(weekdayNames([], (d) => `n${d}`)).toEqual([]);
   });
 });

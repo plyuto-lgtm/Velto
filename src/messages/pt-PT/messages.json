@@ -1,1 +1,23 @@
-{}
+{
+  "kind": {
+    "invite": "Convite",
+    "schedulePublished": "Horário publicado",
+    "scheduleChanged": "Horário alterado",
+    "shiftReminder": "Lembrete",
+    "replacementOffer": "Oferta de substituição",
+    "replacementTaken": "Turno já coberto"
+  },
+  "channel": {
+    "whatsapp": "WhatsApp",
+    "sms": "SMS"
+  },
+  "status": {
+    "sent": "Enviada",
+    "failed": "Falhou",
+    "queued": "Em espera até {time}"
+  },
+  "list": {
+    "empty": "Sem mensagens",
+    "view": "Ver mensagem"
+  }
+}

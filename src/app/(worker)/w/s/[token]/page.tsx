@@ -1,12 +1,12 @@
 import { QrCode } from "lucide-react";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { ScanConfirm } from "@/components/worker/scan-confirm";
-import { errorMessage } from "@/lib/error-messages";
+import { getErrorMessage } from "@/lib/error-messages";
 import { openCheckIn, siteByQrToken } from "@/server/repo/worker-app";
 import { getWorker } from "@/server/worker-session";
 
-// i18n: placeholder PT-PT copy
 function FullError({ text, sub }: { text: string; sub?: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 p-6 text-center">
@@ -19,11 +19,13 @@ function FullError({ text, sub }: { text: string; sub?: string }) {
 
 export default async function ScanPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  const t = await getTranslations("worker.scan");
+  const errorMessage = await getErrorMessage();
   const worker = await getWorker();
   if (!worker) redirect("/w/no-access");
 
   const site = await siteByQrToken(token);
-  if (!site || site.companyId !== worker.companyId) return <FullError text="Código QR inválido" />; /* i18n */
+  if (!site || site.companyId !== worker.companyId) return <FullError text={t("invalidQr")} />;
 
   const open = await openCheckIn(worker.companyId, worker.workerId);
   if (open && open.siteId !== site.id) {

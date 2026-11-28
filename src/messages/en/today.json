@@ -1,1 +1,41 @@
-{}
+{
+  "title": "Today",
+  "setup": {
+    "title": "Set up your company",
+    "description": "Import sites, workers and schedule from Excel.",
+    "start": "Get started"
+  },
+  "invitesPending": "{count, plural, one {# worker still without an invite} other {# workers still without an invite}}",
+  "empty": {
+    "title": "No shifts today",
+    "description": "Today's shifts appear here, with late arrivals and absences at the top."
+  },
+  "stats": {
+    "late": "Late",
+    "uncovered": "Uncovered",
+    "in": "In progress",
+    "done": "Completed",
+    "of": "of {total}"
+  },
+  "openIssues": "{count, plural, one {# open issue} other {# open issues}}",
+  "table": {
+    "status": "Status",
+    "time": "Time",
+    "site": "Site",
+    "worker": "Worker",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out"
+  },
+  "absence": "Absence: {reason}",
+  "lateMin": "+{min} min",
+  "open": "Open",
+  "later": "{count, plural, one {# more shift to cover this week} other {# more shifts to cover this week}}",
+  "status": {
+    "late": "Late",
+    "lateMin": "Late · {min} min",
+    "uncovered": "Uncovered",
+    "in": "In progress",
+    "upcoming": "Up next",
+    "done": "Completed"
+  }
+}

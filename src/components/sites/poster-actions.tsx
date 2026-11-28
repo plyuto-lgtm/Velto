@@ -3,19 +3,22 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Printer, RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { rotateQrTokenAction } from "@/server/actions/sites";
 
 export function PrintButton() {
+  const t = useTranslations("sites.poster");
   return (
     <Button type="button" onClick={() => window.print()}>
-      <Printer aria-hidden /> {/* i18n */}Imprimir
+      <Printer aria-hidden /> {t("print")}
     </Button>
   );
 }
 
 export function RotateQrButton({ siteId }: { siteId: string }) {
+  const t = useTranslations("sites.poster");
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState(false);
@@ -43,12 +46,7 @@ export function RotateQrButton({ siteId }: { siteId: string }) {
       onBlur={() => setConfirming(false)}
     >
       <RefreshCw aria-hidden />
-      {/* i18n */}
-      {error
-        ? "Erro. Tentar de novo"
-        : confirming
-          ? "Confirmar: os cartazes antigos deixam de funcionar"
-          : "Gerar novo código"}
+      {error ? t("rotateError") : confirming ? t("rotateConfirm") : t("rotate")}
     </Button>
   );
 }

@@ -1,10 +1,11 @@
 import { CalendarCheck } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/app-shell/page-header";
-import { absenceReasonLabel } from "@/components/cover/labels";
+import { isAbsenceReason } from "@/components/cover/labels";
 import { EmptyState } from "@/components/empty-state";
-import { todayStatusLabel, todayStatusVariant } from "@/components/today/status";
+import { todayStatusMessage, todayStatusVariant } from "@/components/today/status";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
@@ -17,27 +18,15 @@ import { openCover } from "@/server/repo/cover";
 import { todayBoard } from "@/server/repo/today";
 import { requireOwner } from "@/server/session";
 
-function longDate(date: string): string {
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return new Intl.DateTimeFormat("pt-PT", {
-    timeZone: "UTC",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date(Date.UTC(y, m - 1, d, 12)));
-}
-
 const hhmm = (iso: string) => utcToZoned(iso).time;
 
-function Stat({ label, value, total, tone }: { label: string; value: number; total?: number; tone?: string }) {
+function Stat({ label, value, suffix, tone }: { label: string; value: number; suffix?: string; tone?: string }) {
   return (
     <div className="border-border bg-card rounded-lg border px-4 py-3">
       <p className="text-muted-foreground text-xs">{label}</p>
       <p className={cn("text-2xl font-semibold tabular-nums", tone)}>
         {value}
-        {total !== undefined ? (
-          <span className="text-muted-foreground text-sm font-normal"> de {total}</span> // i18n
-        ) : null}
+        {suffix ? <span className="text-muted-foreground text-sm font-normal"> {suffix}</span> : null}
       </p>
     </div>
   );
@@ -45,6 +34,9 @@ function Stat({ label, value, total, tone }: { label: string; value: number; tot
 
 export default async function TodayPage() {
   const { companyId } = await requireOwner();
+  const t = await getTranslations("today");
+  const tCover = await getTranslations("cover");
+  const format = await getFormatter();
   const [board, progress] = await Promise.all([todayBoard(companyId), setupProgress(companyId)]);
   const needsSetup = progress.sites === 0 || progress.workers === 0;
   const { date, items, counts, openIssues } = board;
@@ -55,57 +47,58 @@ export default async function TodayPage() {
 
   const weekEnd = addDays(date, 7);
   const later = (await openCover(companyId)).filter((c) => c.shift.date > date && c.shift.date <= weekEnd).length;
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const longDate = format.dateTime(new Date(Date.UTC(y, m - 1, d, 12)), {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
   const scheduleHref = `/app/schedule?week=${weekStart(date)}`;
 
   return (
     <>
-      <PageHeader title="Hoje" /* i18n */ description={longDate(date)} />
+      <PageHeader title={t("title")} description={longDate} />
       <div className="space-y-4 p-6">
         {needsSetup ? (
           <Card className="flex-row items-center justify-between gap-4 px-4 py-3">
             <div className="min-w-0">
-              <CardTitle>Configure a sua empresa {/* i18n */}</CardTitle>
-              <CardDescription>Importe locais, trabalhadores e horário a partir do Excel. {/* i18n */}</CardDescription>
+              <CardTitle>{t("setup.title")}</CardTitle>
+              <CardDescription>{t("setup.description")}</CardDescription>
             </div>
             <Link href="/app/setup" className={buttonVariants({ size: "sm" })}>
-              Começar {/* i18n */}
+              {t("setup.start")}
             </Link>
           </Card>
         ) : progress.invitesPending > 0 ? (
           <p className="text-muted-foreground text-sm">
             <Link href="/app/setup?step=convites" className="underline-offset-4 hover:underline">
-              {progress.invitesPending}{" "}
-              {progress.invitesPending === 1 ? "trabalhador ainda sem convite" : "trabalhadores ainda sem convite"}{" "}
-              {/* i18n */}
+              {t("invitesPending", { count: progress.invitesPending })}
             </Link>
           </p>
         ) : null}
         {items.length === 0 ? (
-          <EmptyState
-            icon={CalendarCheck}
-            title="Sem turnos hoje" // i18n
-            description="Os turnos de hoje aparecem aqui, com atrasos e faltas no topo." // i18n
-          />
+          <EmptyState icon={CalendarCheck} title={t("empty.title")} description={t("empty.description")} />
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Stat
-                label="Atrasados"
-                /* i18n */ value={counts.late}
+                label={t("stats.late")}
+                value={counts.late}
                 tone={counts.late > 0 ? "text-destructive" : undefined}
               />
               <Stat
-                label="Por cobrir" // i18n
+                label={t("stats.uncovered")}
                 value={counts.uncovered}
                 tone={counts.uncovered > 0 ? "text-warning" : undefined}
               />
-              <Stat label="Em curso" /* i18n */ value={counts.in} total={items.length} />
-              <Stat label="Concluídos" /* i18n */ value={counts.done} total={items.length} />
+              <Stat label={t("stats.in")} value={counts.in} suffix={t("stats.of", { total: items.length })} />
+              <Stat label={t("stats.done")} value={counts.done} suffix={t("stats.of", { total: items.length })} />
             </div>
             {openIssues > 0 ? (
               <p className="text-sm">
                 <Link href="/app/issues" className="text-primary underline-offset-4 hover:underline">
-                  {openIssues} {openIssues === 1 ? "ocorrência aberta" : "ocorrências abertas"} {/* i18n */}
+                  {t("openIssues", { count: openIssues })}
                 </Link>
               </p>
             ) : null}
@@ -113,12 +106,12 @@ export default async function TodayPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Estado</TableHead>
-                    <TableHead>Horário</TableHead>
-                    <TableHead>Local</TableHead>
-                    <TableHead>Trabalhador</TableHead>
-                    <TableHead>Entrada</TableHead>
-                    <TableHead>Saída</TableHead>
+                    <TableHead>{t("table.status")}</TableHead>
+                    <TableHead>{t("table.time")}</TableHead>
+                    <TableHead>{t("table.site")}</TableHead>
+                    <TableHead>{t("table.worker")}</TableHead>
+                    <TableHead>{t("table.checkIn")}</TableHead>
+                    <TableHead>{t("table.checkOut")}</TableHead>
                     <TableHead />
                   </TableRow>
                 </TableHeader>
@@ -128,7 +121,14 @@ export default async function TodayPage() {
                     return (
                       <TableRow key={shift.id}>
                         <TableCell>
-                          <Badge variant={todayStatusVariant(item.status)}>{todayStatusLabel(item)}</Badge>
+                          <Badge variant={todayStatusVariant(item.status)}>
+                            {(() => {
+                              const msg = todayStatusMessage(item);
+                              return msg.key === "lateMin"
+                                ? t("status.lateMin", { min: msg.min ?? 0 })
+                                : t(`status.${msg.key}`);
+                            })()}
+                          </Badge>
                         </TableCell>
                         <TableCell className="tabular-nums">
                           {shift.start}–{shift.end}
@@ -144,7 +144,11 @@ export default async function TodayPage() {
                             </Link>
                           ) : item.absence ? (
                             <span className="text-muted-foreground text-xs">
-                              Falta: {absenceReasonLabel[item.absence.reason]} {/* i18n */}
+                              {t("absence", {
+                                reason: isAbsenceReason(item.absence.reason)
+                                  ? tCover(`absenceReason.${item.absence.reason}`)
+                                  : item.absence.reason,
+                              })}
                             </span>
                           ) : (
                             "—"
@@ -153,7 +157,9 @@ export default async function TodayPage() {
                         <TableCell className="tabular-nums">
                           {item.checkIn ? hhmm(item.checkIn.effectiveTime) : "—"}
                           {item.status === "in" && item.lateMin !== null ? (
-                            <span className="text-muted-foreground ml-1 text-xs">+{item.lateMin} min</span>
+                            <span className="text-muted-foreground ml-1 text-xs">
+                              {t("lateMin", { min: item.lateMin })}
+                            </span>
                           ) : null}
                         </TableCell>
                         <TableCell className="tabular-nums">
@@ -165,7 +171,7 @@ export default async function TodayPage() {
                               href={scheduleHref}
                               className="text-primary text-sm underline-offset-4 hover:underline"
                             >
-                              Abrir {/* i18n */}
+                              {t("open")}
                             </Link>
                           ) : null}
                         </TableCell>
@@ -180,7 +186,7 @@ export default async function TodayPage() {
         {later > 0 ? (
           <p className="text-muted-foreground text-sm">
             <Link href="/app/schedule" className="underline-offset-4 hover:underline">
-              Mais {later} {later === 1 ? "turno" : "turnos"} por cobrir esta semana {/* i18n */}
+              {t("later", { count: later })}
             </Link>
           </p>
         ) : null}

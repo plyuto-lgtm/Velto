@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Camera, Link2, ScanLine } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { PrintButton, RotateQrButton } from "@/components/sites/poster-actions";
@@ -14,18 +15,19 @@ export default async function SitePosterPage({ params }: { params: Promise<{ sit
   const site = await getSite(companyId, siteId);
   if (!site) notFound();
 
+  const t = await getTranslations("sites.poster");
   const svg = await qrSvg(siteCheckInUrl(site.qrToken));
   const steps = [
-    { icon: Camera, label: "Abra a câmara" }, // i18n
-    { icon: ScanLine, label: "Aponte ao código" }, // i18n
-    { icon: Link2, label: "Toque no link" }, // i18n
+    { icon: Camera, label: t("steps.camera") },
+    { icon: ScanLine, label: t("steps.point") },
+    { icon: Link2, label: t("steps.tap") },
   ];
 
   return (
     <>
       <style>{"@page { size: A4; margin: 12mm; }"}</style>
       <PageHeader
-        title="Cartaz QR" // i18n
+        title={t("title")}
         description={site.name}
         actions={
           <>
@@ -37,12 +39,12 @@ export default async function SitePosterPage({ params }: { params: Promise<{ sit
       <div className="p-6 print:p-0">
         <div className="bg-background border-border mx-auto flex aspect-[210/297] w-full max-w-md flex-col items-center justify-between gap-4 border p-8 print:aspect-auto print:h-[273mm] print:max-w-none print:border-0 print:p-0">
           <div className="text-center">
-            <h2 className="text-4xl font-bold print:text-6xl">{/* i18n */}Entrada e saída</h2>
+            <h2 className="text-4xl font-bold print:text-6xl">{t("heading")}</h2>
             <p className="text-muted-foreground mt-2 text-lg print:text-3xl">{site.name}</p>
           </div>
           <div
             role="img"
-            aria-label="QR" // i18n
+            aria-label={t("qrLabel")}
             className="w-[70%] [&_svg]:h-auto [&_svg]:w-full"
             dangerouslySetInnerHTML={{ __html: svg }}
           />

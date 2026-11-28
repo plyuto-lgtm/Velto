@@ -1,1 +1,85 @@
-{}
+{
+  "title": "Horas e fecho do mês",
+  "prevMonth": "Mês anterior",
+  "nextMonth": "Mês seguinte",
+  "exportSummary": "Exportar resumo (CSV)",
+  "exportDetail": "Exportar detalhe (CSV)",
+  "summary": {
+    "title": "Resumo do mês",
+    "caption": "Resumo do mês por trabalhador",
+    "empty": "Sem trabalhadores neste mês"
+  },
+  "records": {
+    "title": "Registos",
+    "all": "Todos",
+    "caption": "Registos de horas do mês",
+    "empty": "Sem registos neste mês"
+  },
+  "columns": {
+    "worker": "Trabalhador",
+    "planned": "Previstas",
+    "worked": "Trabalhadas",
+    "diff": "Diferença",
+    "absences": "Faltas",
+    "toReview": "Por rever",
+    "date": "Data",
+    "site": "Local",
+    "in": "Entrada",
+    "out": "Saída",
+    "hours": "Horas",
+    "notes": "Notas"
+  },
+  "flags": {
+    "missing_out": "Falta saída",
+    "no_shift": "Sem turno",
+    "edited": "Editado",
+    "long": "Mais de 12 h"
+  },
+  "method": {
+    "qr": "QR",
+    "owner": "Dono"
+  },
+  "correct": {
+    "button": "Corrigir",
+    "title": "Corrigir registo",
+    "whatToDo": "O que quer fazer?",
+    "addOut": "Adicionar saída",
+    "fixIn": "Corrigir entrada",
+    "fixOut": "Corrigir saída",
+    "saved": "Registo corrigido",
+    "reasonHint": "Fica registado. O registo original não é apagado.",
+    "date": "Data",
+    "time": "Hora",
+    "reason": "Motivo",
+    "cancel": "Cancelar",
+    "saving": "A guardar…",
+    "save": "Guardar correção",
+    "in": "Entrada",
+    "out": "Saída",
+    "history": "Histórico: {title}",
+    "original": "Original {time}",
+    "originalMethod": "Original {time} ({method})",
+    "corrected": "Corrigido para {time} · {reason} · {date}"
+  },
+  "export": {
+    "summaryHeaders": {
+      "worker": "Trabalhador",
+      "planned": "Horas previstas",
+      "worked": "Horas trabalhadas",
+      "absences": "Faltas",
+      "toReview": "Por rever"
+    },
+    "detailHeaders": {
+      "worker": "Trabalhador",
+      "date": "Data",
+      "site": "Local",
+      "in": "Entrada",
+      "out": "Saída",
+      "hours": "Horas",
+      "planned": "Horas previstas",
+      "notes": "Notas"
+    },
+    "fileSummary": "velto-horas-{month}.csv",
+    "fileDetail": "velto-horas-{month}-detalhe.csv"
+  }
+}

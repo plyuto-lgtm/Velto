@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import { buildCalendar, shiftToEvent } from "@/lib/ics";
 import { addDays, todayIn } from "@/lib/time";
 import { listChecklist } from "@/server/repo/sites";
@@ -11,6 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   const worker = await workerByCalendarToken(token);
   if (!worker) return new Response("Not found", { status: 404 });
 
+  const t = await getTranslations("worker.calendar");
   const today = todayIn();
   const shifts = await workerShifts(worker.companyId, worker.id, addDays(today, -30), addDays(today, 60));
   const origin = new URL(req.url).origin;
@@ -22,7 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     events.push(shiftToEvent(shift, site, { baseUrl: origin, checklist }));
   }
 
-  return new Response(buildCalendar({ name: "Velto · Turnos", events }), {
+  return new Response(buildCalendar({ name: t("name"), events }), {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Cache-Control": "private, max-age=900",

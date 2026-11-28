@@ -1,1 +1,105 @@
-{}
+{
+  "list": {
+    "title": "Trabalhadores",
+    "newWorker": "Novo trabalhador",
+    "import": "Importar",
+    "emptyTitle": "Ainda não há trabalhadores",
+    "emptyDescription": "Adicione nome, telefone e horas de contrato. O convite segue por SMS.",
+    "noDays": "Nenhum dia",
+    "columns": {
+      "name": "Nome",
+      "phone": "Telefone",
+      "language": "Língua",
+      "hoursWeek": "Horas/semana",
+      "availability": "Disponível",
+      "invite": "Convite"
+    }
+  },
+  "language": {
+    "ptPT": "Português",
+    "en": "English"
+  },
+  "invite": {
+    "notSent": "Convite por enviar",
+    "sent": "Convite enviado",
+    "joined": "Ativo"
+  },
+  "weekdays": {
+    "letter": {
+      "d1": "S",
+      "d2": "T",
+      "d3": "Q",
+      "d4": "Q",
+      "d5": "S",
+      "d6": "S",
+      "d7": "D"
+    },
+    "short": {
+      "d1": "Seg",
+      "d2": "Ter",
+      "d3": "Qua",
+      "d4": "Qui",
+      "d5": "Sex",
+      "d6": "Sáb",
+      "d7": "Dom"
+    },
+    "long": {
+      "d1": "Segunda-feira",
+      "d2": "Terça-feira",
+      "d3": "Quarta-feira",
+      "d4": "Quinta-feira",
+      "d5": "Sexta-feira",
+      "d6": "Sábado",
+      "d7": "Domingo"
+    }
+  },
+  "detail": {
+    "phone": "Telefone",
+    "channel": "Canal",
+    "urgentOffers": "Ofertas urgentes",
+    "yes": "Sim",
+    "no": "Não",
+    "language": "Língua",
+    "hoursWeek": "Horas/semana",
+    "availability": "Disponível",
+    "invite": "Convite",
+    "lastSeen": "Último acesso",
+    "never": "Nunca",
+    "edit": "Editar",
+    "absences": "Faltas",
+    "noAbsences": "Sem faltas",
+    "messages": "Mensagens"
+  },
+  "actions": {
+    "createLink": "Criar link de acesso",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar",
+    "inviteSent": "Convite enviado",
+    "linkLabel": "Link de acesso",
+    "copy": "Copiar",
+    "linkHint": "O link também foi enviado ao trabalhador por mensagem. Válido 7 dias. Um link novo anula o anterior.",
+    "moreActions": "Mais ações",
+    "archived": "Trabalhador arquivado",
+    "archive": "Arquivar"
+  },
+  "form": {
+    "close": "Fechar",
+    "titleEdit": "Editar trabalhador",
+    "titleNew": "Novo trabalhador",
+    "descriptionEdit": "Atualize os dados do trabalhador.",
+    "descriptionNew": "Depois de guardar, envie o convite na página do trabalhador.",
+    "saved": "Trabalhador guardado",
+    "name": "Nome",
+    "phone": "Telefone",
+    "phoneHint": "Recebe mensagens por WhatsApp ou SMS",
+    "channel": "Canal",
+    "language": "Língua",
+    "hoursWeek": "Horas de contrato por semana",
+    "optIn": "Aceita ofertas urgentes de substituição",
+    "optInHint": "Pode receber estas ofertas fora do horário de silêncio",
+    "days": "Dias disponíveis",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "A guardar…"
+  }
+}

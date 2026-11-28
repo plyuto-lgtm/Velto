@@ -1,1 +1,30 @@
-{}
+{
+  "absenceReason": {
+    "sick": "Sick",
+    "family": "Family",
+    "transport": "Transport",
+    "other": "Other"
+  },
+  "offerStatus": {
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "too_late": "Too late"
+  },
+  "actor": {
+    "worker": "By the worker",
+    "owner": "By the office"
+  },
+  "panel": {
+    "sendFailed": "Could not send",
+    "sent": "Offer sent to {count, plural, one {# worker} other {# workers}}",
+    "absence": "Absence:",
+    "nobodyFree": "Nobody free at this time",
+    "suggested": "Suggested workers",
+    "unavailable": "Unavailable this day",
+    "overHours": "Over hours",
+    "acceptsUrgent": "Accepts urgent shifts",
+    "sendOffer": "Send offer ({count})",
+    "offersSent": "Offers sent"
+  }
+}

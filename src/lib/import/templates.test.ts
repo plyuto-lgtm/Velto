@@ -47,7 +47,31 @@ describe("headers and template", () => {
     const { map, missing } = mapHeaders("workers", ["NOME", "Telefone", "Coluna extra"]);
     expect(map).toEqual(["name", "phone", null]);
     expect(missing).toEqual([]);
-    expect(mapHeaders("schedule", ["Local", "Dias"]).missing).toEqual(["Início", "Fim", "Desde"]);
+    expect(mapHeaders("schedule", ["Local", "Dias"]).missing).toEqual(["start", "end", "from"]);
+  });
+  it("recognises EN headers", () => {
+    expect(
+      mapHeaders("workers", ["Name", "Mobile", "Language", "Hours per week", "Available days", "Channel"]),
+    ).toEqual({
+      map: ["name", "phone", "language", "hours", "days", "channel"],
+      missing: [],
+    });
+    expect(mapHeaders("schedule", ["Site", "Worker", "Days", "Start", "End", "From"]).missing).toEqual([]);
+    expect(mapHeaders("sites", ["Site", "Client"]).missing).toEqual(["address"]);
+  });
+  it("parses EN weekday names", () => {
+    expect(parseWeekdays("mon,wed,fri")).toEqual([1, 3, 5]);
+    expect(parseWeekdays("Monday to Friday")).toEqual([1, 2, 3, 4, 5]);
+    expect(parseWeekdays("sat and sun")).toEqual([6, 7]);
+  });
+  it("EN template round-trips and uses EN headers", () => {
+    const csv = templateCsv("workers", "en");
+    expect(csv).toContain("Name;Mobile;Language");
+    const rows = parseCsv(csv);
+    expect(mapHeaders("workers", rows[0]!).missing).toEqual([]);
+    for (const kind of ["sites", "schedule"] as const) {
+      expect(mapHeaders(kind, parseCsv(templateCsv(kind, "en"))[0]!).missing).toEqual([]);
+    }
   });
   it("template round-trips through the parser and header map", () => {
     const rows = parseCsv(templateCsv("sites"));
