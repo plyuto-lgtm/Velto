@@ -20,6 +20,8 @@ const messages: Record<string, string> = {
   invalid_input: "Verifique os dados",
   event_not_found: "Registo não encontrado",
   reason_required: "Indique o motivo",
+  import_file: "Ficheiro vazio ou grande demais",
+  import_headers: "Faltam colunas obrigatórias no ficheiro",
   invite_invalid: "Este link já não é válido. Peça um novo.",
   accept_required: "Aceite o aviso de privacidade para continuar",
   qr_invalid: "Este código não é desta empresa",
