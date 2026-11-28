@@ -14,7 +14,14 @@
     "hereSince": "No local desde {time}",
     "cantGo": "Não posso ir",
     "scanHint": "Leia o QR no local para registar entrada e saída.",
-    "reportProblem": "Reportar problema"
+    "reportProblem": "Reportar problema",
+    "startsInHm": "Começa em {h} h {m} min",
+    "startsInM": "Começa em {m} min",
+    "leftHm": "Faltam {h} h {m} min",
+    "leftM": "Faltam {m} min",
+    "over": "{h, plural, =0 {{m} min a mais} other {{h} h {m} min a mais}}",
+    "tasks": "{done}/{total} tarefas",
+    "shiftProgress": "Progresso do turno"
   },
   "week": {
     "stripLabel": "Dias da semana",
@@ -77,7 +84,8 @@
     "checkedOut": "Saída registada {time}",
     "checkIn": "Entrada",
     "checkOut": "Saída",
-    "back": "Voltar"
+    "back": "Voltar",
+    "slideCheckOut": "Deslize para sair"
   },
   "report": {
     "sent": "Enviado ao responsável",
@@ -96,7 +104,9 @@
     "photo": "Foto: {task}",
     "retake": "Tirar outra foto: {task}",
     "usePhoto": "Usar esta foto: {task}",
-    "preview": "Foto de {task}"
+    "preview": "Foto de {task}",
+    "allDone": "Tudo feito",
+    "progressBar": "Progresso das tarefas"
   },
   "copyLink": {
     "copy": "Copiar link",

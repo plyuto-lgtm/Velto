@@ -3,6 +3,7 @@ import { AlertTriangle, CalendarDays, CalendarX2, KeyRound, MapPin, QrCode } fro
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { DateTile } from "@/components/worker/date-tile";
+import { ShiftLive } from "@/components/worker/shift-live";
 import { WorkerChecklist } from "@/components/worker/checklist";
 import { buttonVariants } from "@/components/ui/button";
 import { addDays, DEFAULT_TZ, todayIn, utcToZoned } from "@/lib/time";
@@ -82,14 +83,15 @@ export default async function WorkerToday() {
             {shift.start}–{shift.end}
           </p>
         </div>
-        <p
-          className={cn(
-            "inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium",
-            here ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
-          )}
-        >
-          {here ? t("hereSince", { time: utcToZoned(here.serverTime).time }) : t("notStarted")}
-        </p>
+        <ShiftLive
+          nowIso={new Date(now).toISOString()}
+          startsAt={shift.startsAt}
+          endsAt={shift.endsAt}
+          checkedInAt={isToday && here ? here.effectiveTime : null}
+          checkedInLabel={isToday && here ? utcToZoned(here.effectiveTime).time : null}
+          tasksDone={items.filter((i) => doneItemIds.includes(i.id)).length}
+          tasksTotal={items.length}
+        />
         <a
           href={mapsUrl}
           target="_blank"
