@@ -1,0 +1,106 @@
+import type { ChecklistItem, Client, Site, Worker } from "./types";
+
+// In-memory store used until Supabase (M0) is ready. Lost on restart.
+// Fixtures are fictional: no real names, phones or addresses (CLAUDE.md rule 3).
+
+export type Store = {
+  clients: Client[];
+  sites: Site[];
+  checklistItems: ChecklistItem[];
+  workers: Worker[];
+};
+
+const C = "company-demo";
+
+export function seedStore(): Store {
+  return {
+    clients: [
+      { id: "client-1", companyId: C, name: "Cliente Alfa, Lda", nif: null, contact: null },
+      { id: "client-2", companyId: C, name: "Cliente Beta, SA", nif: null, contact: null },
+    ],
+    sites: [
+      {
+        id: "site-1",
+        companyId: C,
+        clientId: "client-1",
+        name: "Escritório Alfa",
+        address: "Rua Exemplo 1, Lisboa",
+        contractHoursMonth: 80,
+        accessNotes: "Chave na receção.",
+        qrToken: "demo-token-1",
+        archivedAt: null,
+      },
+      {
+        id: "site-2",
+        companyId: C,
+        clientId: "client-2",
+        name: "Armazém Beta",
+        address: "Avenida Exemplo 2, Porto",
+        contractHoursMonth: 40,
+        accessNotes: null,
+        qrToken: "demo-token-2",
+        archivedAt: null,
+      },
+    ],
+    checklistItems: [
+      {
+        id: "item-1",
+        companyId: C,
+        siteId: "site-1",
+        zone: "WC",
+        task: "Limpar e repor papel",
+        photoRequired: true,
+        position: 0,
+      },
+      {
+        id: "item-2",
+        companyId: C,
+        siteId: "site-1",
+        zone: "Open space",
+        task: "Aspirar o chão",
+        photoRequired: false,
+        position: 1,
+      },
+    ],
+    workers: [
+      {
+        id: "worker-1",
+        companyId: C,
+        name: "Trabalhador Um",
+        phone: "+351900000001",
+        language: "pt-PT",
+        contractHoursWeek: 20,
+        availability: [1, 2, 3, 4, 5],
+        inviteStatus: "joined",
+        archivedAt: null,
+      },
+      {
+        id: "worker-2",
+        companyId: C,
+        name: "Trabalhador Dois",
+        phone: "+351900000002",
+        language: "en",
+        contractHoursWeek: 30,
+        availability: [1, 3, 5, 6],
+        inviteStatus: "sent",
+        archivedAt: null,
+      },
+    ],
+  };
+}
+
+const g = globalThis as unknown as { __veltoStore?: Store };
+
+export function store(): Store {
+  g.__veltoStore ??= seedStore();
+  return g.__veltoStore;
+}
+
+/** Tests only. */
+export function resetStore(next: Store = seedStore()) {
+  g.__veltoStore = next;
+}
+
+export function newId(prefix: string): string {
+  return `${prefix}-${crypto.randomUUID()}`;
+}

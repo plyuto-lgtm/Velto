@@ -11,7 +11,7 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="bg-muted/40 border-border sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r md:flex">
+    <aside className="bg-muted/40 border-border sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r md:flex print:hidden">
       <div className="px-4 py-4">
         <span className="text-foreground text-lg font-semibold tracking-tight">Velto</span>
       </div>

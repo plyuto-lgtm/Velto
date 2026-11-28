@@ -1,0 +1,18 @@
+// Maps action error codes to PT-PT text. Moves to next-intl messages when i18n is wired. // i18n
+const messages: Record<string, string> = {
+  too_small: "Campo obrigatório",
+  too_big: "Valor demasiado longo ou alto",
+  invalid_type: "Valor inválido",
+  invalid_nif: "NIF inválido",
+  invalid_phone: "Número de telefone inválido",
+  phone_taken: "Já existe um trabalhador com este telefone",
+  client_not_found: "Cliente não encontrado",
+  site_not_found: "Local não encontrado",
+  worker_not_found: "Trabalhador não encontrado",
+  item_not_found: "Tarefa não encontrada",
+};
+
+export function errorMessage(code: string | undefined): string | undefined {
+  if (!code) return undefined;
+  return messages[code] ?? "Algo correu mal. Tente novamente.";
+}
