@@ -10,9 +10,11 @@ export const dynamic = "force-dynamic";
 export default function OfficeLayout({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider>
-      <div className="flex min-h-screen">
+      <div className="bg-sidebar flex h-screen print:block print:h-auto print:bg-transparent">
         <Sidebar />
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="bg-background border-border min-w-0 flex-1 overflow-y-auto md:my-2 md:mr-2 md:rounded-xl md:border print:m-0 print:overflow-visible print:border-0">
+          {children}
+        </main>
       </div>
       <Toaster />
     </TooltipProvider>
