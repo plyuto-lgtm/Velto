@@ -12,7 +12,7 @@ const tabs = [
   { href: "/w/hours", label: "Horas", Icon: Clock }, // i18n
 ];
 
-const HIDDEN = [/^\/w\/join(\/|$)/, /^\/w\/no-access(\/|$)/, /^\/w\/s(\/|$)/];
+const HIDDEN = [/^\/w\/join(\/|$)/, /^\/w\/no-access(\/|$)/, /^\/w\/s(\/|$)/, /^\/w\/offer(\/|$)/];
 
 export function TabBar() {
   const pathname = usePathname();

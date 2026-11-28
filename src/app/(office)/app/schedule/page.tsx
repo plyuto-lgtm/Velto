@@ -8,6 +8,8 @@ import { WeekGrid } from "@/components/schedule/week-grid";
 import { WeekNav } from "@/components/schedule/week-nav";
 import { buttonVariants } from "@/components/ui/button";
 import { addDays, isLocalDate, todayIn, weekStart } from "@/lib/time";
+import { absenceReasonLabel } from "@/components/cover/labels";
+import { openCover } from "@/server/repo/cover";
 import { getScheduleView } from "@/server/schedule-view";
 import { requireOwner } from "@/server/session";
 
@@ -26,6 +28,21 @@ function formatRange(monday: string): string {
   return `${fmt(monday, false)} – ${fmt(end, true)}`;
 }
 
+const dayFmt = new Intl.DateTimeFormat("pt-PT", {
+  weekday: "short",
+  day: "2-digit",
+  month: "2-digit",
+  timeZone: "UTC",
+});
+
+function coverLine(shift: { date: string; start: string }, site: string): string {
+  const d = dayFmt
+    .format(new Date(`${shift.date}T00:00:00Z`))
+    .replace(/\./g, "")
+    .replace(", ", " ");
+  return `${d} ${shift.start} ${site}`.trim();
+}
+
 export default async function SchedulePage({
   searchParams,
 }: {
@@ -37,6 +54,9 @@ export default async function SchedulePage({
 
   const { companyId } = await requireOwner();
   const view = await getScheduleView(companyId, monday);
+  const today = todayIn();
+  const limit = addDays(today, 7);
+  const cover = (await openCover(companyId)).filter((c) => c.shift.date <= limit);
 
   const header = (
     <PageHeader
@@ -73,6 +93,29 @@ export default async function SchedulePage({
     <>
       {header}
       <div className="flex flex-col gap-3 p-6">
+        {cover.length > 0 ? (
+          <div
+            role="status"
+            className="bg-warning/10 border-warning/30 grid gap-0.5 rounded-md border px-3 py-2 text-sm"
+          >
+            <p className="font-medium">
+              {cover.length} {cover.length === 1 ? "turno por cobrir" : "turnos por cobrir"} {/* i18n */}
+            </p>
+            <ul>
+              {cover.slice(0, 3).map(({ shift, absence }) => (
+                <li key={shift.id} className="truncate">
+                  <Link
+                    href={`/app/schedule?week=${weekStart(shift.date)}`}
+                    className="focus-visible:ring-ring/50 rounded underline-offset-2 hover:underline focus-visible:ring-[3px]"
+                  >
+                    {coverLine(shift, view.sites.find((x) => x.id === shift.siteId)?.name ?? "")}
+                    {absence ? ` · Falta: ${absenceReasonLabel[absence.reason]}` : ""} {/* i18n */}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <ScheduleToolbar view={view} />
         <WeekGrid view={view} mode={mode} />
       </div>

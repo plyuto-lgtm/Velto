@@ -99,12 +99,12 @@ export async function reportAbsenceAction(_prev: ActionState, fd: FormData): Pro
   if (!parsed.success) return { ok: false, error: "invalid_input" };
   try {
     await cover.reportAbsence(companyId, { ...parsed.data, workerId, actor: `worker:${workerId}` });
-    revalidatePath("/w");
-    revalidatePath("/w/week");
-    return { ok: true };
   } catch (e) {
     return fromError(e);
   }
+  revalidatePath("/w");
+  revalidatePath("/w/week");
+  redirect("/w/absence/sent");
 }
 
 /** Yes/No on a replacement offer link. The token is the proof; no device session needed. */

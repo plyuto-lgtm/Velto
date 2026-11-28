@@ -64,15 +64,18 @@ export async function coverInfoAction(shiftId: string): Promise<ActionState & { 
     return {
       ok: true,
       info: {
-        suggestions: suggestions.map((x) => ({
-          workerId: x.worker.id,
-          name: x.worker.name,
-          weekHours: x.weekHours,
-          contractHoursWeek: x.worker.contractHoursWeek,
-          underContract: x.underContract,
-          availableThatDay: x.availableThatDay,
-          optIn: x.worker.replacementOptIn,
-        })),
+        // Workers who already have an offer for this shift appear under offers instead.
+        suggestions: suggestions
+          .filter((x) => !offers.some((o) => o.workerId === x.worker.id))
+          .map((x) => ({
+            workerId: x.worker.id,
+            name: x.worker.name,
+            weekHours: x.weekHours,
+            contractHoursWeek: x.worker.contractHoursWeek,
+            underContract: x.underContract,
+            availableThatDay: x.availableThatDay,
+            optIn: x.worker.replacementOptIn,
+          })),
         offers: offers.map((o) => ({
           workerId: o.workerId,
           name: name(o.workerId),
