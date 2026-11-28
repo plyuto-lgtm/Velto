@@ -54,3 +54,44 @@ export type Worker = {
   inviteStatus: InviteStatus;
   archivedAt: string | null;
 };
+
+/** One planned occurrence of work. Times are UTC; `date` is the local planning date (company tz). */
+export type Shift = {
+  id: Id;
+  companyId: Id;
+  siteId: Id;
+  /** null = uncovered (needs a worker). */
+  workerId: Id | null;
+  date: string;
+  /** Local "HH:MM", kept for display and editing. */
+  start: string;
+  end: string;
+  startsAt: string;
+  endsAt: string;
+  note: string | null;
+  /** Generated from a recurrence rule, if any. */
+  ruleId: Id | null;
+  cancelledAt: string | null;
+  /** Last time the owner published this shift; null = never published. */
+  publishedAt: string | null;
+  updatedAt: string;
+};
+
+export type RecurrenceRule = {
+  id: Id;
+  companyId: Id;
+  siteId: Id;
+  workerId: Id | null;
+  weekdays: Weekday[];
+  start: string;
+  end: string;
+  validFrom: string;
+  validTo: string | null;
+};
+
+/** Publish state of a week (Monday's local date). */
+export type ScheduleWeek = {
+  companyId: Id;
+  weekStart: string;
+  publishedAt: string;
+};

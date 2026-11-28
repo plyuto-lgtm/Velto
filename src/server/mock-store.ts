@@ -1,4 +1,4 @@
-import type { ChecklistItem, Client, Site, Worker } from "./types";
+import type { ChecklistItem, Client, RecurrenceRule, ScheduleWeek, Shift, Site, Worker } from "./types";
 
 // In-memory store used until Supabase (M0) is ready. Lost on restart.
 // Fixtures are fictional: no real names, phones or addresses (CLAUDE.md rule 3).
@@ -8,6 +8,9 @@ export type Store = {
   sites: Site[];
   checklistItems: ChecklistItem[];
   workers: Worker[];
+  shifts: Shift[];
+  rules: RecurrenceRule[];
+  weeks: ScheduleWeek[];
 };
 
 const C = "company-demo";
@@ -86,6 +89,32 @@ export function seedStore(): Store {
         archivedAt: null,
       },
     ],
+    shifts: [],
+    rules: [
+      {
+        id: "rule-1",
+        companyId: C,
+        siteId: "site-1",
+        workerId: "worker-1",
+        weekdays: [1, 3, 5],
+        start: "07:00",
+        end: "10:00",
+        validFrom: "2026-01-01",
+        validTo: null,
+      },
+      {
+        id: "rule-2",
+        companyId: C,
+        siteId: "site-2",
+        workerId: "worker-2",
+        weekdays: [2, 4],
+        start: "18:00",
+        end: "22:00",
+        validFrom: "2026-01-01",
+        validTo: null,
+      },
+    ],
+    weeks: [],
   };
 }
 
