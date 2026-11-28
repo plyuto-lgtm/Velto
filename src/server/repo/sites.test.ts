@@ -33,7 +33,22 @@ async function seedSite(companyId: string, name = "Local") {
 const item = (task: string) => ({ zone: "Zona", task, photoRequired: false });
 
 beforeEach(() =>
-  resetStore({ clients: [], sites: [], checklistItems: [], workers: [], shifts: [], rules: [], weeks: [] }),
+  resetStore({
+    clients: [],
+    sites: [],
+    checklistItems: [],
+    workers: [],
+    shifts: [],
+    rules: [],
+    weeks: [],
+    invites: [],
+    deviceSessions: [],
+    consents: [],
+    clockEvents: [],
+    photos: [],
+    taskCompletions: [],
+    issues: [],
+  }),
 );
 
 describe("sites repo", () => {
