@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, CalendarDays, KeyRound, MapPin, QrCode } from "lucide-react";
+import { AlertTriangle, CalendarDays, CalendarX2, KeyRound, MapPin, QrCode } from "lucide-react";
 
 import { WorkerChecklist } from "@/components/worker/checklist";
 import { buttonVariants } from "@/components/ui/button";
@@ -97,6 +97,15 @@ export default async function WorkerToday() {
             <KeyRound className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
             <p className="text-base whitespace-pre-wrap">{site.accessNotes}</p>
           </div>
+        ) : null}
+        {Date.parse(shift.startsAt) > now ? (
+          <Link
+            href={`/w/absence?shift=${shift.id}`}
+            className={cn(buttonVariants({ size: "touch", variant: "outline" }), "w-full")}
+          >
+            <CalendarX2 className="size-6" aria-hidden="true" />
+            Não posso ir {/* i18n */}
+          </Link>
         ) : null}
       </section>
 

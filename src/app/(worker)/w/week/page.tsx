@@ -22,6 +22,7 @@ function dayLabel(date: string, today: string): string {
 
 export default async function WeekPage() {
   const { workerId, companyId, worker } = await requireWorker();
+  const now = Date.now();
   const today = todayIn();
   const shifts = await workerShifts(companyId, workerId, today, addDays(today, 13));
 
@@ -61,6 +62,14 @@ export default async function WeekPage() {
                       <MapPin aria-hidden className="mt-0.5 size-4 shrink-0" />
                       <span>{site?.address}</span>
                     </p>
+                    {Date.parse(s.startsAt) > now ? (
+                      <Link
+                        href={`/w/absence?shift=${s.id}`}
+                        className="text-primary focus-visible:ring-ring/50 -mb-2 flex min-h-11 w-fit items-center rounded-md text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-[3px]"
+                      >
+                        Não posso ir {/* i18n */}
+                      </Link>
+                    ) : null}
                   </li>
                 );
               })}

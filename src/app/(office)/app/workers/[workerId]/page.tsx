@@ -6,10 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MessageList } from "@/components/messages/message-list";
 import { messageChannelLabel } from "@/components/messages/labels";
+import { absenceActorLabel, absenceReasonLabel } from "@/components/cover/labels";
 import { InviteBadge } from "@/components/workers/invite-badge";
 import { formatPhone, weekdayNames } from "@/components/workers/weekdays";
 import { InviteLinkPanel, WorkerMenu } from "@/components/workers/worker-actions";
 import { WorkerFormSheet } from "@/components/workers/worker-form-sheet";
+import { store } from "@/server/mock-store";
+import { listAbsences } from "@/server/repo/cover";
 import { listMessages } from "@/server/repo/messages";
 import { lastSeen } from "@/server/repo/worker-app";
 import { getWorker } from "@/server/repo/workers";
@@ -21,10 +24,13 @@ export default async function WorkerDetailPage({ params }: { params: Promise<{ w
   const worker = await getWorker(companyId, workerId);
   if (!worker) notFound();
 
-  const [seen, messages] = await Promise.all([
+  const [seen, messages, absences] = await Promise.all([
     lastSeen(companyId, workerId),
     listMessages(companyId, { workerId, limit: 20 }),
+    listAbsences(companyId, { workerId }),
   ]);
+  const shiftDate = (id: string) => store().shifts.find((x) => x.id === id && x.companyId === companyId)?.date;
+  const dateFmt = new Intl.DateTimeFormat("pt-PT", { dateStyle: "medium", timeZone: "UTC" });
   const days = weekdayNames(worker.availability);
   const rows: Array<[string, React.ReactNode]> = [
     [
@@ -93,11 +99,28 @@ export default async function WorkerDetailPage({ params }: { params: Promise<{ w
           </dl>
         </Card>
         <Card>
+          <h2 className="mb-3 text-sm font-medium">Faltas {/* i18n */}</h2>
+          {absences.length === 0 ? (
+            <p className="text-muted-foreground text-sm">Sem faltas {/* i18n */}</p>
+          ) : (
+            <ul className="divide-border divide-y text-sm">
+              {absences.map((a) => {
+                const d = shiftDate(a.shiftId) ?? a.createdAt.slice(0, 10);
+                return (
+                  <li key={a.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-1.5">
+                    <span className="tabular-nums">{dateFmt.format(new Date(`${d}T00:00:00Z`))}</span>
+                    <span className="font-medium">{absenceReasonLabel[a.reason]}</span>
+                    {a.note ? <span className="text-muted-foreground">{a.note}</span> : null}
+                    <span className="text-muted-foreground ml-auto text-xs">{absenceActorLabel(a.actor)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+        <Card>
           <h2 className="mb-3 text-sm font-medium">Mensagens {/* i18n */}</h2>
           <MessageList messages={messages} />
-        </Card>
-        <Card className="bg-muted text-muted-foreground border-dashed text-sm">
-          Turnos, horas e faltas aparecem aqui a partir do horário. {/* i18n */}
         </Card>
       </div>
     </>
