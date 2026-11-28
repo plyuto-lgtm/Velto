@@ -10,6 +10,11 @@ const messages: Record<string, string> = {
   site_not_found: "Local não encontrado",
   worker_not_found: "Trabalhador não encontrado",
   item_not_found: "Tarefa não encontrada",
+  shift_not_found: "Turno não encontrado",
+  rule_not_found: "Repetição não encontrada",
+  invalid_date: "Data inválida",
+  invalid_time: "Hora inválida",
+  same_start_end: "O fim tem de ser diferente do início",
 };
 
 export function errorMessage(code: string | undefined): string | undefined {
