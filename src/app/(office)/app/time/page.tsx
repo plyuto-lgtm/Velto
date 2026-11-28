@@ -11,6 +11,16 @@ import { formatDiff, formatHours, isMonth, monthLabel, shiftMonth } from "@/comp
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  deviatesFromPlan,
+  filterByStatus,
+  groupByWorker,
+  monthStatus,
+  parseStatus,
+  statusCounts,
+  type RecordStatus,
+} from "@/components/time/records";
 import { todayIn, utcToZoned } from "@/lib/time";
 import { store } from "@/server/mock-store";
 import {
@@ -23,11 +33,26 @@ import {
   type RecordFlag,
   type TimeRecord,
 } from "@/server/repo/time-records";
+import { getSettings } from "@/server/repo/settings";
 import { requireOwner } from "@/server/session";
 import type { ClockEvent } from "@/server/types";
 import { cn } from "@/lib/utils";
 
-type Row = TimeRecord & { workerName: string; siteName: string; history: { in: HistoryEntry[]; out: HistoryEntry[] } };
+type Row = TimeRecord & {
+  plan: { startsAt: string; endsAt: string; start: string; end: string } | null;
+  workerName: string;
+  siteName: string;
+  history: { in: HistoryEntry[]; out: HistoryEntry[] };
+};
+
+function TimeCell({ actual, late, planned }: { actual: string; late: boolean; planned: string | null }) {
+  return (
+    <div className="flex flex-col items-end leading-tight">
+      <span className={late ? "text-destructive" : undefined}>{actual}</span>
+      {planned ? <span className="text-muted-foreground text-xs">{planned}</span> : null}
+    </div>
+  );
+}
 
 function toHistory(events: ClockEvent[]): HistoryEntry[] {
   return events.map((e) => ({
@@ -42,7 +67,7 @@ function toHistory(events: ClockEvent[]): HistoryEntry[] {
 export default async function TimePage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; worker?: string }>;
+  searchParams: Promise<{ month?: string; worker?: string; status?: string }>;
 }) {
   const { companyId } = await requireOwner();
   const t = await getTranslations("time");
@@ -50,12 +75,14 @@ export default async function TimePage({
   const sp = await searchParams;
   const month = isMonth(sp.month) ? sp.month : todayIn().slice(0, 7);
   const workerFilter = sp.worker || undefined;
+  const status = parseStatus(sp.status);
   const { from, to } = monthRange(month);
   const s = store();
 
-  const [summary, records] = await Promise.all([
+  const [summary, records, settings] = await Promise.all([
     monthSummary(companyId, month),
     timeRecords(companyId, { from, to, workerId: workerFilter }),
+    getSettings(companyId),
   ]);
 
   const workerName = (id: string) => s.workers.find((w) => w.id === id && w.companyId === companyId)?.name ?? "";
@@ -66,19 +93,28 @@ export default async function TimePage({
     const rb = needsReview(b) ? 0 : 1;
     return ra - rb || a.date.localeCompare(b.date) || a.in.localeCompare(b.in);
   });
+  const counts = statusCounts(sorted);
+  const visible = filterByStatus(sorted, status);
   const rows: Row[] = await Promise.all(
-    sorted.map(async (r) => ({
-      ...r,
-      workerName: workerName(r.workerId),
-      siteName: siteName(r.siteId),
-      history: {
-        in: toHistory(await eventHistory(companyId, r.inId)),
-        out: r.outId ? toHistory(await eventHistory(companyId, r.outId)) : [],
-      },
-    })),
+    visible.map(async (r) => {
+      const sh = r.shiftId ? s.shifts.find((x) => x.id === r.shiftId) : undefined;
+      return {
+        ...r,
+        plan: sh ? { startsAt: sh.startsAt, endsAt: sh.endsAt, start: sh.start, end: sh.end } : null,
+        workerName: workerName(r.workerId),
+        siteName: siteName(r.siteId),
+        history: {
+          in: toHistory(await eventHistory(companyId, r.inId)),
+          out: r.outId ? toHistory(await eventHistory(companyId, r.outId)) : [],
+        },
+      };
+    }),
   );
+  const groups = groupByWorker(rows);
+  const ms = monthStatus(summary);
 
-  const href = (m: string, worker?: string) => `/app/time?month=${m}${worker ? `&worker=${worker}` : ""}`;
+  const href = (m: string, worker?: string, st: RecordStatus = "all") =>
+    `/app/time?month=${m}${worker ? `&worker=${worker}` : ""}${st !== "all" ? `&status=${st}` : ""}`;
   const exportHref = (detail: boolean) => `/app/time/export?month=${month}${detail ? "&detail=1" : ""}`;
   const navLink = cn(buttonVariants({ variant: "outline", size: "icon" }));
 
@@ -134,14 +170,33 @@ export default async function TimePage({
 
   const recordColumns: Array<DataTableColumn<Row>> = [
     { key: "date", header: t("columns.date"), cell: (r) => r.date.split("-").reverse().join("/") },
-    { key: "worker", header: t("columns.worker"), cell: (r) => r.workerName },
     { key: "site", header: t("columns.site"), cell: (r) => r.siteName },
-    { key: "in", header: t("columns.in"), align: "right", cell: (r) => utcToZoned(r.in).time },
+    {
+      key: "in",
+      header: t("columns.in"),
+      align: "right",
+      cell: (r) => (
+        <TimeCell
+          actual={utcToZoned(r.in).time}
+          late={!!r.plan && deviatesFromPlan(r.in, r.plan.startsAt, settings.lateThresholdMin)}
+          planned={r.plan ? t("records.planned", { start: r.plan.start, end: r.plan.end }) : null}
+        />
+      ),
+    },
     {
       key: "out",
       header: t("columns.out"),
       align: "right",
-      cell: (r) => (r.out ? utcToZoned(r.out).time : <Badge variant="warning">{t("flags.missing_out")}</Badge>),
+      cell: (r) =>
+        r.out ? (
+          <TimeCell
+            actual={utcToZoned(r.out).time}
+            late={!!r.plan && deviatesFromPlan(r.out, r.plan.endsAt, settings.lateThresholdMin)}
+            planned={null}
+          />
+        ) : (
+          <Badge variant="warning">{t("flags.missing_out")}</Badge>
+        ),
     },
     {
       key: "hours",
@@ -212,6 +267,28 @@ export default async function TimePage({
             <Link href={href(shiftMonth(month, 1))} className={navLink} aria-label={t("nextMonth")}>
               <ChevronRight aria-hidden="true" />
             </Link>
+          </>
+        }
+      />
+      <div className="grid gap-6 p-6">
+        <Card className="flex-row flex-wrap items-center justify-between gap-4 p-4">
+          <div className="grid gap-1">
+            <div className="flex items-center gap-2">
+              <CardTitle>{t("monthStatus.title")}</CardTitle>
+              {ms.ready ? (
+                <Badge variant="success">{t("monthStatus.ready")}</Badge>
+              ) : (
+                <Badge variant="warning">{t("monthStatus.review", { count: ms.toReview })}</Badge>
+              )}
+            </div>
+            <p className="text-muted-foreground text-[13px] tabular-nums">
+              {t("monthStatus.hours", {
+                worked: formatHours(ms.worked, locale),
+                planned: formatHours(ms.planned, locale),
+              })}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <a href={exportHref(false)} download className={buttonVariants({ variant: "outline", size: "sm" })}>
               <Download aria-hidden="true" />
               {t("exportSummary")}
@@ -220,10 +297,9 @@ export default async function TimePage({
               <Download aria-hidden="true" />
               {t("exportDetail")}
             </a>
-          </>
-        }
-      />
-      <div className="grid gap-6 p-6">
+          </div>
+        </Card>
+
         <Card className="gap-3 p-4">
           <CardTitle>{t("summary.title")}</CardTitle>
           <DataTable
@@ -242,18 +318,67 @@ export default async function TimePage({
               {filteredName ? <span className="text-muted-foreground font-normal"> · {filteredName}</span> : null}
             </CardTitle>
             {workerFilter ? (
-              <Link href={href(month)} className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <Link
+                href={href(month, undefined, status)}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
                 {t("records.all")}
               </Link>
             ) : null}
           </div>
-          <DataTable
-            caption={t("records.caption")}
-            columns={recordColumns}
-            rows={rows}
-            getRowKey={(r) => r.inId}
-            empty={<EmptyState title={t("records.empty")} />}
-          />
+          <nav aria-label={t("status.tabs")} className="flex flex-wrap gap-1">
+            {(["all", "review", "ok"] as const).map((k) => (
+              <Link
+                key={k}
+                href={href(month, workerFilter, k)}
+                aria-current={status === k ? "page" : undefined}
+                className={cn(
+                  buttonVariants({ variant: status === k ? "secondary" : "ghost", size: "sm" }),
+                  "tabular-nums",
+                )}
+              >
+                {t(`status.${k}`, { n: counts[k] })}
+              </Link>
+            ))}
+          </nav>
+          {groups.length === 0 ? (
+            <EmptyState title={t("records.empty")} />
+          ) : (
+            <Table>
+              <caption className="sr-only">{t("records.caption")}</caption>
+              <TableHeader>
+                <TableRow>
+                  {recordColumns.map((c) => (
+                    <TableHead key={c.key} className={c.align === "right" ? "text-right" : undefined}>
+                      {c.header}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              {groups.map((g) => (
+                <TableBody key={g.workerId}>
+                  <TableRow className="bg-muted/50 hover:bg-muted/50">
+                    <TableCell colSpan={recordColumns.length} className="font-medium">
+                      {t("records.group", {
+                        name: workerName(g.workerId),
+                        count: g.count,
+                        hours: formatHours(g.hours, locale),
+                      })}
+                    </TableCell>
+                  </TableRow>
+                  {g.rows.map((r) => (
+                    <TableRow key={r.inId}>
+                      {recordColumns.map((c) => (
+                        <TableCell key={c.key} className={c.align === "right" ? "text-right tabular-nums" : undefined}>
+                          {c.cell(r)}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              ))}
+            </Table>
+          )}
         </Card>
       </div>
     </>

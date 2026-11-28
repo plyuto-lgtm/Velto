@@ -23,12 +23,15 @@
     "colWorker": "Trabalhador",
     "colHours": "Horas",
     "noWorker": "Sem trabalhador",
-    "contractWeek": "{hours} h/semana",
     "hoursMonth": "{hours} / {limit} h mês",
     "hoursWeek": "{hours} / {limit} h",
     "overContract": "Acima do contratado",
     "addShift": "Adicionar turno, {row}, {day}",
-    "moveError": "Erro"
+    "moveError": "Erro",
+    "dayTotal": "{hours} h · {count}",
+    "rowWeek": "{hours} h esta semana",
+    "uncoveredRow": "Turnos por cobrir",
+    "uncoveredRowMeta": "{hours} h · {count, plural, one {# turno} other {# turnos}}"
   },
   "chip": {
     "repeated": "Repetido",
@@ -50,7 +53,8 @@
     "publish": "Publicar semana",
     "published": "Semana publicada",
     "publishedNotified": "Semana publicada · {count, plural, one {# trabalhador avisado} other {# trabalhadores avisados}}",
-    "publishFailed": "Não foi possível publicar a semana"
+    "publishFailed": "Não foi possível publicar a semana",
+    "uncovered": "{count, plural, one {# por cobrir} other {# por cobrir}}"
   },
   "warning": {
     "doubleBooking": "{worker} tem dois turnos ao mesmo tempo ({when})",
@@ -125,5 +129,12 @@
     "saving": "A guardar…",
     "save": "Guardar",
     "coverTitle": "Cobrir turno"
+  },
+  "legend": {
+    "ariaLabel": "Legenda",
+    "published": "{count} publicados",
+    "unpublished": "{count} por publicar",
+    "uncovered": "{count} por cobrir",
+    "warnings": "{count} avisos"
   }
 }

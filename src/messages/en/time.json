@@ -13,7 +13,9 @@
     "title": "Records",
     "all": "All",
     "caption": "Time records for the month",
-    "empty": "No records this month"
+    "empty": "No records this month",
+    "group": "{name} · {count, plural, one {# record} other {# records}} · {hours}",
+    "planned": "Planned {start}–{end}"
   },
   "columns": {
     "worker": "Worker",
@@ -81,5 +83,18 @@
     },
     "fileSummary": "velto-hours-{month}.csv",
     "fileDetail": "velto-hours-{month}-detail.csv"
+  },
+  "status": {
+    "tabs": "Filter records by status",
+    "all": "All ({n})",
+    "review": "To review ({n})",
+    "ok": "OK ({n})"
+  },
+  "monthStatus": {
+    "title": "Month status",
+    "ready": "Ready to export",
+    "review": "{count, plural, one {# record to review} other {# records to review}}",
+    "hours": "Worked {worked} of {planned} planned",
+    "export": "Export"
   }
 }

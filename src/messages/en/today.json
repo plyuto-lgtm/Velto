@@ -13,9 +13,14 @@
   "stats": {
     "late": "Late",
     "uncovered": "Uncovered",
-    "in": "In progress",
     "done": "Completed",
-    "of": "of {total}"
+    "of": "of {total}",
+    "working": "Working now",
+    "badge": {
+      "ok": "OK",
+      "attention": "Attention",
+      "cover": "To cover"
+    }
   },
   "openIssues": "{count, plural, one {# open issue} other {# open issues}}",
   "table": {

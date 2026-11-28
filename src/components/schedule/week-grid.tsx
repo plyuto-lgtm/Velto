@@ -5,6 +5,8 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { dayTotals, rowTotals, scheduleCounts, uncoveredTotal } from "@/components/schedule/aggregates";
+import { ScheduleLegend } from "@/components/schedule/schedule-legend";
 import { ShiftChip } from "@/components/schedule/shift-chip";
 import { ShiftSheet } from "@/components/schedule/shift-sheet";
 import { useErrorMessage } from "@/lib/error-messages";
@@ -25,6 +27,12 @@ type Row = {
   hours: number | null;
   limit: number | null;
   unit: "month" | "";
+  /** Planned hours this week, shown under the name. */
+  weekHours: number;
+  /** Week hours vs contract hours per week (worker rows). */
+  weekLimit: number | null;
+  /** Pinned "uncovered" row. */
+  open?: boolean;
 };
 
 type SheetState =
@@ -50,6 +58,11 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
   const warned = warnedShiftIds(view.warnings);
   const collator = new Intl.Collator(locale);
 
+  const weekBy = rowTotals(view.shifts, mode);
+  const days = dayTotals(view.shifts, dates);
+  const open = uncoveredTotal(view.shifts);
+  const counts = scheduleCounts(view.shifts, view.warnings);
+
   const rows: Row[] =
     mode === "site"
       ? [...view.sites]
@@ -61,19 +74,38 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
             hours: view.siteHoursMonth[s.id] ?? 0,
             limit: s.contractHoursMonth,
             unit: "month" as const,
+            weekHours: weekBy[s.id] ?? 0,
+            weekLimit: null,
           }))
       : [
+          // Pinned "uncovered" row only when there is something to cover.
+          ...(open.count > 0
+            ? [
+                {
+                  id: null,
+                  name: t("grid.uncoveredRow"),
+                  secondary: t("grid.uncoveredRowMeta", { hours: fmtH(open.hours), count: open.count }),
+                  hours: open.hours,
+                  limit: null,
+                  unit: "" as const,
+                  weekHours: open.hours,
+                  weekLimit: null,
+                  open: true,
+                },
+              ]
+            : []),
           ...[...view.workers]
             .sort((a, b) => collator.compare(a.name, b.name))
             .map((w) => ({
               id: w.id as string | null,
               name: w.name,
-              secondary: t("grid.contractWeek", { hours: fmtH(w.contractHoursWeek) }),
+              secondary: "",
               hours: view.workerHours[w.id] ?? 0,
               limit: w.contractHoursWeek,
               unit: "" as const,
+              weekHours: weekBy[w.id] ?? 0,
+              weekLimit: w.contractHoursWeek,
             })),
-          { id: null, name: t("grid.noWorker"), secondary: "", hours: null, limit: null, unit: "" },
         ];
 
   const siteName = (id: string) => view.sites.find((s) => s.id === id)?.name ?? "";
@@ -116,7 +148,15 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
                     d === today ? "bg-primary/10 text-primary" : "text-muted-foreground",
                   )}
                 >
-                  {weekdayShort(d)} <span className="tabular-nums">{Number(d.slice(8))}</span>
+                  <div>
+                    {weekdayShort(d)} <span className="tabular-nums">{Number(d.slice(8))}</span>
+                  </div>
+                  <div className="text-muted-foreground text-[11px] font-normal tabular-nums">
+                    {t("grid.dayTotal", {
+                      hours: fmtH(days.find((x) => x.date === d)?.hours ?? 0),
+                      count: days.find((x) => x.date === d)?.count ?? 0,
+                    })}
+                  </div>
                 </div>
               ))}
               <div
@@ -134,15 +174,32 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
                 <div
                   key={row.id ?? "none"}
                   role="row"
-                  className={cn("border-border grid border-b last:border-b-0", COLS)}
+                  className={cn("border-border grid border-b last:border-b-0", COLS, row.open && "bg-warning/10")}
                 >
                   <div
                     role="rowheader"
-                    className="bg-background sticky left-0 z-[1] flex flex-col justify-center px-2 py-1"
+                    className={cn(
+                      "sticky left-0 z-[1] flex flex-col justify-center px-2 py-1",
+                      row.open ? "bg-warning/10" : "bg-background",
+                    )}
                   >
                     <span className="truncate font-medium">{row.name}</span>
                     {row.secondary ? (
                       <span className="text-muted-foreground truncate text-xs">{row.secondary}</span>
+                    ) : null}
+                    {!row.open ? (
+                      <span
+                        className={cn(
+                          "truncate text-xs tabular-nums",
+                          row.weekLimit !== null && row.weekHours > row.weekLimit
+                            ? "text-destructive font-medium"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {row.weekLimit !== null
+                          ? t("grid.hoursWeek", { hours: fmtH(row.weekHours), limit: fmtH(row.weekLimit) })
+                          : t("grid.rowWeek", { hours: fmtH(row.weekHours) })}
+                      </span>
                     ) : null}
                   </div>
                   {dates.map((date) => {
@@ -222,7 +279,9 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
                       over ? "text-destructive font-medium" : "text-muted-foreground",
                     )}
                   >
-                    {row.hours !== null && row.limit !== null ? (
+                    {row.open ? (
+                      <span>{t("grid.rowWeek", { hours: fmtH(row.hours ?? 0) })}</span>
+                    ) : row.hours !== null && row.limit !== null ? (
                       <span>
                         {t(row.unit === "month" ? "grid.hoursMonth" : "grid.hoursWeek", {
                           hours: fmtH(row.hours),
@@ -238,6 +297,7 @@ export function WeekGrid({ view, mode }: { view: ScheduleView; mode: Mode }) {
           </div>
         </div>
       </div>
+      <ScheduleLegend counts={counts} />
       <ShiftSheet
         key={
           sheet.kind === "edit"

@@ -5,13 +5,13 @@ import Link from "next/link";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { isAbsenceReason } from "@/components/cover/labels";
 import { EmptyState } from "@/components/empty-state";
+import { todayStats, type TodayStat } from "@/components/today/stats";
 import { todayStatusMessage, todayStatusVariant } from "@/components/today/status";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { addDays, utcToZoned, weekStart } from "@/lib/time";
-import { cn } from "@/lib/utils";
 import { setupProgress } from "@/server/import/import";
 import { store } from "@/server/mock-store";
 import { openCover } from "@/server/repo/cover";
@@ -20,14 +20,14 @@ import { requireOwner } from "@/server/session";
 
 const hhmm = (iso: string) => utcToZoned(iso).time;
 
-function Stat({ label, value, suffix, tone }: { label: string; value: number; suffix?: string; tone?: string }) {
+function Stat({ label, value, badge, tone }: { label: string; value: number; badge: string; tone: TodayStat["tone"] }) {
   return (
-    <div className="border-border bg-card rounded-lg border px-4 py-3">
+    <div className="border-border bg-card flex flex-col gap-1.5 rounded-lg border px-4 py-3">
       <p className="text-muted-foreground text-xs">{label}</p>
-      <p className={cn("text-2xl font-semibold tabular-nums", tone)}>
-        {value}
-        {suffix ? <span className="text-muted-foreground text-sm font-normal"> {suffix}</span> : null}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-2xl font-semibold tabular-nums">{value}</p>
+        <Badge variant={tone}>{badge}</Badge>
+      </div>
     </div>
   );
 }
@@ -82,18 +82,21 @@ export default async function TodayPage() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <Stat
-                label={t("stats.late")}
-                value={counts.late}
-                tone={counts.late > 0 ? "text-destructive" : undefined}
-              />
-              <Stat
-                label={t("stats.uncovered")}
-                value={counts.uncovered}
-                tone={counts.uncovered > 0 ? "text-warning" : undefined}
-              />
-              <Stat label={t("stats.in")} value={counts.in} suffix={t("stats.of", { total: items.length })} />
-              <Stat label={t("stats.done")} value={counts.done} suffix={t("stats.of", { total: items.length })} />
+              {todayStats(counts).map((st) => (
+                <Stat
+                  key={st.key}
+                  label={t(`stats.${st.key}`)}
+                  value={st.value}
+                  tone={st.tone}
+                  badge={
+                    st.key === "working" || st.key === "done"
+                      ? t("stats.of", { total: items.length })
+                      : st.value === 0
+                        ? t("stats.badge.ok")
+                        : t(st.key === "late" ? "stats.badge.attention" : "stats.badge.cover")
+                  }
+                />
+              ))}
             </div>
             {openIssues > 0 ? (
               <p className="text-sm">
